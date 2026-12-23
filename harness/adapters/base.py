@@ -1,0 +1,134 @@
+"""Base adapter interface, result dataclass, and credential-safe error handling."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+import base64
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+import os
+import re
+import urllib.parse
+
+import httpx
+
+DEFAULT_TIMEOUT_SECONDS = 45.0
+
+_QUERY_SECRET_RE = re.compile(
+    r"((?:api_key|apikey|api_token|token|key|password|secret|authorization)=)[^&\s\"']+",
+    re.IGNORECASE,
+)
+_BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9._\-~+/]+=*", re.IGNORECASE)
+_BASIC_RE = re.compile(r"(Basic\s+)[A-Za-z0-9+/]+=*", re.IGNORECASE)
+
+
+@dataclass(slots=True)
+class AdapterResult:
+    """Normalized result returned by every provider adapter."""
+
+    provider: str
+    url_id: str
+    tier: str
+    http_status: int | None
+    latency_ms: float
+    content_bytes: int
+    raw_body: str
+    mode_used: str
+    direct_cost_usd: float | None = None
+    error: str | None = None
+
+
+def sanitize_error_message(message: str, secrets: Iterable[str | None] = ()) -> str:
+    """Strip any API keys, tokens, or credentials from an error message."""
+    cleaned = message or "unknown_error"
+    for secret in secrets:
+        if not secret:
+            continue
+        val = secret.strip()
+        if not val:
+            continue
+        cleaned = cleaned.replace(val, "[REDACTED]")
+        url_encoded = urllib.parse.quote(val, safe="")
+        if url_encoded:
+            cleaned = cleaned.replace(url_encoded, "[REDACTED]")
+        b64_colon = base64.b64encode(f"{val}:".encode("utf-8")).decode("ascii")
+        cleaned = cleaned.replace(b64_colon, "[REDACTED]")
+
+    cleaned = _QUERY_SECRET_RE.sub(r"\1[REDACTED]", cleaned)
+    cleaned = _BEARER_RE.sub(r"\1[REDACTED]", cleaned)
+    cleaned = _BASIC_RE.sub(r"\1[REDACTED]", cleaned)
+    return cleaned
+
+
+class BaseAdapter(ABC):
+    """Abstract base class for scraping API adapters."""
+
+    name: str
+
+    @abstractmethod
+    def required_env_vars(self) -> tuple[str, ...]:
+        """Return required environment variable names for live execution."""
+
+    @abstractmethod
+    def select_mode(self, tier: str) -> str:
+        """Select pricing/execution mode for a given benchmark URL tier."""
+
+    @abstractmethod
+    async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
+        """Fetch target URL via the provider API and return an AdapterResult."""
+
+    def missing_env_vars(self, env: Mapping[str, str] | None = None) -> list[str]:
+        """Return required env var names that are unset or empty."""
+        source = os.environ if env is None else env
+        return [
+            var
+            for var in self.required_env_vars()
+            if not (source.get(var) or "").strip()
+        ]
+
+    def _current_secret_values(self) -> list[str]:
+        vals: list[str] = []
+        for var in self.required_env_vars():
+            raw = (os.environ.get(var) or "").strip()
+            if raw:
+                vals.append(raw)
+        return vals
+
+    def handle_http_exception(
+        self,
+        exc: Exception,
+        url_entry: dict,
+        mode_used: str,
+        latency_ms: float,
+        extra_secrets: Iterable[str | None] = (),
+        direct_cost_usd: float | None = None,
+    ) -> AdapterResult:
+        """Convert httpx and runtime errors into a redacted AdapterResult."""
+        secrets = [*self._current_secret_values(), *extra_secrets]
+        raw_msg = sanitize_error_message(str(exc), secrets)
+        http_status: int | None = None
+
+        if isinstance(exc, httpx.TimeoutException):
+            err_label = f"timeout:{exc.__class__.__name__}"
+        elif isinstance(exc, httpx.ConnectError):
+            err_label = f"connect_error:{raw_msg}"
+        elif isinstance(exc, httpx.HTTPStatusError):
+            http_status = exc.response.status_code
+            err_label = f"http_status_error:{http_status}"
+        elif isinstance(exc, httpx.HTTPError):
+            err_label = f"http_error:{raw_msg}"
+        else:
+            err_label = f"adapter_error:{raw_msg}"
+
+        return AdapterResult(
+            provider=self.name,
+            url_id=url_entry["id"],
+            tier=url_entry["tier"],
+            http_status=http_status,
+            latency_ms=round(latency_ms, 2),
+            content_bytes=0,
+            raw_body="",
+            mode_used=mode_used,
+            direct_cost_usd=direct_cost_usd,
+            error=err_label,
+        )

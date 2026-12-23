@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0",
+  "last_updated_utc": "2026-12-22T00:00:00Z",
+  "notes": "Baseline entry-plan rates and documented credit multipliers. Verify live docs before each monthly run.",
+  "providers": {
+    "firecrawl": {
+      "display_name": "Firecrawl",
+      "product_endpoint": "Scrape API (/v1/scrape)",
+      "pricing_model": "credits_subscription",
+      "free_tier": {
+        "available": true,
+        "recurring_monthly": true,
+        "allowance": "1,000 credits/month (no card)",
+        "expires_days": null
+      },
+      "entry_paid_plan": {
+        "name": "Hobby (Monthly)",
+        "monthly_usd": 19.0,
+        "annual_equiv_monthly_usd": 16.0,
+        "included_credits": 5000,
+        "base_usd_per_1k_credits": 3.80,
+        "credits_roll_over": false
+      },
+      "credit_multipliers": {
+        "plain_http": 1,
+        "js_rendering": 1,
+        "premium_proxy_with_js": 5,
+        "stealth_proxy_with_js": 5,
+        "markdown_output_addon": 0,
+        "structured_json_addon": 4
+      },
+      "billing_on_status": {
+        "http_200_clean": true,
+        "http_200_soft_block": true,
+        "http_401_403_429": false,
+        "http_404": true,
+        "http_500": true,
+        "timeout_no_doc": false
+      },
+      "docs_url": "https://docs.firecrawl.dev/billing",
+      "pricing_url": "https://www.firecrawl.dev/pricing",
+      "verified_by_human": false
+    },
+    "brightdata": {
+      "display_name": "Bright Data",
+      "product_endpoint": "Web Unlocker API",
+      "pricing_model": "pay_as_you_go_per_1k",
+      "free_tier": {
+        "available": true,
+        "recurring_monthly": true,
+        "allowance": "5,000 credits/month (no card)",
+        "expires_days": null
+      },
+      "entry_paid_plan": {
+        "name": "Pay-As-You-Go",
+        "monthly_usd": 0.0,
+        "annual_equiv_monthly_usd": 0.0,
+        "included_credits": 0,
+        "base_usd_per_1k_requests": 1.50,
+        "credits_roll_over": true
+      },
+      "credit_multipliers": {
+        "plain_http": 1,
+        "js_rendering": 1,
+        "premium_proxy_with_js": 1,
+        "stealth_proxy_with_js": 1,
+        "markdown_output_addon": 0,
+        "notes": "Single per-successful-request rate includes automatic proxy rotation, JS rendering, and CAPTCHA solving."
+      },
+      "billing_on_status": {
+        "http_200_clean": true,
+        "http_200_soft_block": true,
+        "http_401_403_429": false,
+        "http_404": false,
+        "http_500": false,
+        "timeout_no_doc": false
+      },
+      "docs_url": "https://docs.brightdata.com/scraping-automation/web-unlocker/introduction",
+      "pricing_url": "https://brightdata.com/pricing",
+      "verified_by_human": false
+    },
+    "zyte": {
+      "display_name": "Zyte API",
+      "product_endpoint": "Zyte API (/v1/extract)",
+      "pricing_model": "pay_as_you_go_tiered_by_domain",
+      "free_tier": {
+        "available": true,
+        "recurring_monthly": false,
+        "allowance": "$5 trial credit",
+        "expires_days": 30
+      },
+      "entry_paid_plan": {
+        "name": "Pay-As-You-Go ($0 commitment)",
+        "monthly_usd": 0.0,
+        "annual_equiv_monthly_usd": 0.0,
+        "included_credits": 0,
+        "base_usd_per_1k_requests": 0.13,
+        "credits_roll_over": true
+      },
+      "tiered_usd_per_1k": {
+        "http_only_by_site_tier": {
+          "tier_1_simple": 0.13,
+          "tier_2_easy": 0.23,
+          "tier_3_moderate": 0.44,
+          "tier_4_complex": 0.70,
+          "tier_5_advanced": 1.27
+        },
+        "browser_render_by_site_tier": {
+          "tier_1_simple": 1.01,
+          "tier_2_easy": 2.01,
+          "tier_3_moderate": 4.02,
+          "tier_4_complex": 8.04,
+          "tier_5_advanced": 16.08
+        },
+        "notes": "Target site difficulty tier is assigned dynamically by Zyte; check exact domain tier on Zyte pricing calculator."
+      },
+      "billing_on_status": {
+        "http_200_clean": true,
+        "http_200_soft_block": true,
+        "http_401_403_429": false,
+        "http_404": false,
+        "http_500": false,
+        "timeout_no_doc": false
+      },
+      "docs_url": "https://docs.zyte.com/zyte-api/usage/pricing.html",
+      "pricing_url": "https://www.zyte.com/pricing/",
+      "verified_by_human": false
+    },
+    "apify": {
+      "display_name": "Apify",
+      "product_endpoint": "apify/website-content-crawler",
+      "pricing_model": "compute_units_plus_proxies",
+      "free_tier": {
+        "available": true,
+        "recurring_monthly": true,
+        "allowance": "$5/month prepaid usage (no card)",
+        "expires_days": null
+      },
+      "entry_paid_plan": {
+        "name": "Starter",
+        "monthly_usd": 19.0,
+        "annual_equiv_monthly_usd": 19.0,
+        "included_usage_usd": 19.0,
+        "usd_per_compute_unit": 0.20,
+        "credits_roll_over": false
+      },
+      "estimated_usd_per_1k": {
+        "raw_http_crawler": 0.20,
+        "headless_browser_low": 0.50,
+        "headless_browser_high": 5.00,
+        "unblocker_addon_per_1k": 1.50,
+        "notes": "Actual run cost is computed directly from Apify run usageTotalUsd API field rather than fixed multipliers."
+      },
+      "billing_on_status": {
+        "http_200_clean": true,
+        "http_200_soft_block": true,
+        "http_401_403_429": true,
+        "http_404": true,
+        "http_500": true,
+        "timeout_no_doc": true,
+        "notes": "Compute units and proxy traffic are billed for Actor execution time regardless of target HTTP response."
+      },
+      "docs_url": "https://apify.com/apify/website-content-crawler",
+      "pricing_url": "https://apify.com/pricing",
+      "verified_by_human": false
+    },
+    "scrapingbee": {
+      "display_name": "ScrapingBee",
+      "product_endpoint": "HTML API (/api/v1/)",
+      "pricing_model": "credits_subscription",
+      "free_tier": {
+        "available": true,
+        "recurring_monthly": false,
+        "allowance": "1,000 trial credits",
+        "expires_days": 14
+      },
+      "entry_paid_plan": {
+        "name": "Hobby",
+        "monthly_usd": 19.0,
+        "annual_equiv_monthly_usd": 19.0,
+        "included_credits": 75000,
+        "base_usd_per_1k_credits": 0.2533,
+        "credits_roll_over": false
+      },
+      "credit_multipliers": {
+        "plain_http": 1,
+        "js_rendering": 5,
+        "premium_proxy_no_js": 10,
+        "premium_proxy_with_js": 25,
+        "stealth_proxy_with_js": 75,
+        "markdown_output_addon": 0
+      },
+      "billing_on_status": {
+        "http_200_clean": true,
+        "http_200_soft_block": true,
+        "http_401_403_429": false,
+        "http_404": true,
+        "http_410": true,
+        "http_500": false,
+        "timeout_no_doc": false
+      },
+      "docs_url": "https://www.scrapingbee.com/documentation/",
+      "pricing_url": "https://help.scrapingbee.com/en/article/available-plans-explained-kbinm/",
+      "verified_by_human": false
+    },
+    "oxylabs": {
+      "display_name": "Oxylabs",
+      "product_endpoint": "Web Scraper API (/v1/queries)",
+      "pricing_model": "results_subscription",
+      "free_tier": {
+        "available": true,
+        "recurring_monthly": false,
+        "allowance": "2,000 trial results (7 days)",
+        "expires_days": 7
+      },
+      "entry_paid_plan": {
+        "name": "Micro",
+        "monthly_usd": 49.0,
+        "annual_equiv_monthly_usd": 44.10,
+        "base_usd_per_1k_requests": 1.15,
+        "credits_roll_over": false
+      },
+      "credit_multipliers": {
+        "plain_http": 1,
+        "js_rendering": 1,
+        "premium_proxy_with_js": 1,
+        "stealth_proxy_with_js": 1,
+        "notes": "Verify exact Micro plan per-1k rate for general web vs. e-commerce targets and whether render=html changes result cost."
+      },
+      "billing_on_status": {
+        "http_200_clean": true,
+        "http_200_soft_block": true,
+        "http_401_403_429": true,
+        "http_404": true,
+        "http_500": false,
+        "timeout_no_doc": false,
+        "notes": "Documented rule bills 2xx and 4xx target responses; skips 5xx/6xx Oxylabs system errors."
+      },
+      "docs_url": "https://developers.oxylabs.io/scraping-solutions/web-scraper-api",
+      "pricing_url": "https://oxylabs.io/pricing",
+      "verified_by_human": false
+    }
+  }
+}

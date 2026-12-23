@@ -1,0 +1,173 @@
+"""Apify website-content-crawler Actor adapter."""
+
+from __future__ import annotations
+
+import os
+import time
+
+import httpx
+
+from harness.adapters.base import AdapterResult, BaseAdapter, DEFAULT_TIMEOUT_SECONDS
+
+
+class ApifyAdapter(BaseAdapter):
+    name = "apify"
+    runs_endpoint = (
+        "https://api.apify.com/v2/acts/apify~website-content-crawler/runs?waitForFinish=45"
+    )
+    datasets_base = "https://api.apify.com/v2/datasets"
+
+    def required_env_vars(self) -> tuple[str, ...]:
+        return ("APIFY_API_TOKEN",)
+
+    def select_mode(self, tier: str) -> str:
+        if tier == "tier_1_static":
+            return "plain_http"
+        if tier == "tier_2_js_spa":
+            return "js_rendering"
+        return "stealth_proxy_with_js"
+
+    def _crawler_type_for_tier(self, tier: str) -> str:
+        if tier == "tier_1_static":
+            return "cheerio"
+        if tier == "tier_2_js_spa":
+            return "playwright:adaptive"
+        return "playwright:firefox"
+
+    async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
+        tier = url_entry["tier"]
+        mode_used = self.select_mode(tier)
+        api_token = (os.environ.get("APIFY_API_TOKEN") or "").strip()
+
+        actor_input: dict = {
+            "startUrls": [{"url": url_entry["url"]}],
+            "maxCrawlPages": 1,
+            "maxCrawlDepth": 0,
+            "crawlerType": self._crawler_type_for_tier(tier),
+            "saveHtml": True,
+            "saveMarkdown": True,
+        }
+        if tier in ("tier_3_ecommerce", "tier_4_antibot"):
+            actor_input["proxyConfiguration"] = {"useApifyProxy": True}
+
+        headers = {
+            "Authorization": f"Bearer {api_token}",
+            "Content-Type": "application/json",
+        }
+
+        start = time.perf_counter()
+        direct_cost_usd: float | None = None
+        try:
+            run_resp = await client.post(
+                self.runs_endpoint,
+                json=actor_input,
+                headers=headers,
+                timeout=DEFAULT_TIMEOUT_SECONDS + 10.0,
+            )
+            if run_resp.status_code not in (200, 201):
+                elapsed_ms = (time.perf_counter() - start) * 1000.0
+                return AdapterResult(
+                    provider=self.name,
+                    url_id=url_entry["id"],
+                    tier=tier,
+                    http_status=run_resp.status_code,
+                    latency_ms=round(elapsed_ms, 2),
+                    content_bytes=0,
+                    raw_body="",
+                    mode_used=mode_used,
+                    error=f"apify_http_{run_resp.status_code}",
+                )
+
+            run_data = (run_resp.json().get("data") or {})
+            if run_data.get("usageTotalUsd") is not None:
+                direct_cost_usd = float(run_data["usageTotalUsd"])
+
+            run_status = run_data.get("status")
+            dataset_id = run_data.get("defaultDatasetId")
+
+            if run_status != "SUCCEEDED" or not dataset_id:
+                elapsed_ms = (time.perf_counter() - start) * 1000.0
+                return AdapterResult(
+                    provider=self.name,
+                    url_id=url_entry["id"],
+                    tier=tier,
+                    http_status=None,
+                    latency_ms=round(elapsed_ms, 2),
+                    content_bytes=0,
+                    raw_body="",
+                    mode_used=mode_used,
+                    direct_cost_usd=direct_cost_usd,
+                    error=f"apify_run_status:{run_status}",
+                )
+
+            items_url = f"{self.datasets_base}/{dataset_id}/items"
+            items_resp = await client.get(
+                items_url,
+                params={"clean": "true", "limit": "1"},
+                headers=headers,
+                timeout=DEFAULT_TIMEOUT_SECONDS,
+            )
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+
+            if items_resp.status_code != 200:
+                return AdapterResult(
+                    provider=self.name,
+                    url_id=url_entry["id"],
+                    tier=tier,
+                    http_status=items_resp.status_code,
+                    latency_ms=round(elapsed_ms, 2),
+                    content_bytes=0,
+                    raw_body="",
+                    mode_used=mode_used,
+                    direct_cost_usd=direct_cost_usd,
+                    error=f"apify_dataset_http_{items_resp.status_code}",
+                )
+
+            items = items_resp.json()
+            if not isinstance(items, list) or not items:
+                return AdapterResult(
+                    provider=self.name,
+                    url_id=url_entry["id"],
+                    tier=tier,
+                    http_status=None,
+                    latency_ms=round(elapsed_ms, 2),
+                    content_bytes=0,
+                    raw_body="",
+                    mode_used=mode_used,
+                    direct_cost_usd=direct_cost_usd,
+                    error="apify_empty_dataset",
+                )
+
+            first = items[0] or {}
+            crawl_info = first.get("crawl") or {}
+            target_status = int(crawl_info.get("httpStatusCode") or 200)
+            raw_body = (
+                first.get("html")
+                or first.get("markdown")
+                or first.get("text")
+                or ""
+            )
+            content_bytes = len(raw_body.encode("utf-8", errors="replace"))
+
+            return AdapterResult(
+                provider=self.name,
+                url_id=url_entry["id"],
+                tier=tier,
+                http_status=target_status,
+                latency_ms=round(elapsed_ms, 2),
+                content_bytes=content_bytes,
+                raw_body=raw_body,
+                mode_used=mode_used,
+                direct_cost_usd=direct_cost_usd,
+                error=None,
+            )
+        except Exception as exc:
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            return self.handle_http_exception(
+                exc,
+                url_entry=url_entry,
+                mode_used=mode_used,
+                latency_ms=elapsed_ms,
+                extra_secrets=(api_token,),
+                direct_cost_usd=direct_cost_usd,
+            )

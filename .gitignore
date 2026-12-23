@@ -1,0 +1,19 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.key
+
+# Scraped artifacts & logs
+raw_html/
+logs/
+
+# Python & test caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# OS metadata
+.DS_Store

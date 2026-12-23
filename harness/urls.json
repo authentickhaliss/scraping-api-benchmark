@@ -1,0 +1,285 @@
+{
+  "schema_version": "1.0",
+  "url_count": 25,
+  "tiers": {
+    "tier_1_static": "Server-rendered baseline pages (5 URLs)",
+    "tier_2_js_spa": "Client-rendered JS apps requiring headless execution (6 URLs)",
+    "tier_3_ecommerce": "Public product/catalog pages with dynamic pricing/stock (7 URLs)",
+    "tier_4_antibot": "Public sites with strict Cloudflare/Akamai/DataDome/PerimeterX defenses (7 URLs)"
+  },
+  "urls": [
+    {
+      "id": "t1_01_wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Web_scraping",
+      "tier": "tier_1_static",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Web scraping",
+        "References"
+      ],
+      "min_word_count": 500
+    },
+    {
+      "id": "t1_02_python_docs",
+      "url": "https://docs.python.org/3/library/asyncio.html",
+      "tier": "tier_1_static",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "asyncio",
+        "Asynchronous I/O"
+      ],
+      "min_word_count": 300
+    },
+    {
+      "id": "t1_03_hackernews",
+      "url": "https://news.ycombinator.com/news",
+      "tier": "tier_1_static",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Hacker News",
+        "points"
+      ],
+      "min_word_count": 150
+    },
+    {
+      "id": "t1_04_rfc9110",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "tier": "tier_1_static",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "HTTP Semantics",
+        "Status Codes"
+      ],
+      "min_word_count": 1000
+    },
+    {
+      "id": "t1_05_books_toscrape",
+      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "tier": "tier_1_static",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "A Light in the Attic",
+        "In stock"
+      ],
+      "min_word_count": 60
+    },
+    {
+      "id": "t2_01_quotes_js",
+      "url": "https://quotes.toscrape.com/js/",
+      "tier": "tier_2_js_spa",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Albert Einstein",
+        "The world as we have created it"
+      ],
+      "min_word_count": 120
+    },
+    {
+      "id": "t2_02_scrapingcourse_js",
+      "url": "https://www.scrapingcourse.com/javascript-rendering",
+      "tier": "tier_2_js_spa",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Chaz Kangeroo Hoodie",
+        "$52"
+      ],
+      "min_word_count": 100
+    },
+    {
+      "id": "t2_03_npm_playwright",
+      "url": "https://www.npmjs.com/package/playwright",
+      "tier": "tier_2_js_spa",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Weekly Downloads",
+        "npm i playwright"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t2_04_dockerhub_python",
+      "url": "https://hub.docker.com/_/python",
+      "tier": "tier_2_js_spa",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "docker pull python",
+        "Docker Official Image"
+      ],
+      "min_word_count": 250
+    },
+    {
+      "id": "t2_05_huggingface_models",
+      "url": "https://huggingface.co/models?sort=trending",
+      "tier": "tier_2_js_spa",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Models",
+        "Updated"
+      ],
+      "min_word_count": 150
+    },
+    {
+      "id": "t2_06_pypi_httpx",
+      "url": "https://pypi.org/project/httpx/",
+      "tier": "tier_2_js_spa",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "pip install httpx",
+        "Project description"
+      ],
+      "min_word_count": 250
+    },
+    {
+      "id": "t3_01_webscraping_dev",
+      "url": "https://web-scraping.dev/products",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Box of Chocolate Candy",
+        "Products"
+      ],
+      "min_word_count": 120
+    },
+    {
+      "id": "t3_02_ebay_listing",
+      "url": "https://www.ebay.com/b/Mechanical-Keyboards/33963/bn_7115836776",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Mechanical Keyboards",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t3_03_ikea_desks",
+      "url": "https://www.ikea.com/us/en/cat/desks-computer-desks-20649/",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Desks",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t3_04_newegg_gpus",
+      "url": "https://www.newegg.com/Desktop-Graphics-Cards/SubCategory/ID-48",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Graphics Cards",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t3_05_etsy_category",
+      "url": "https://www.etsy.com/c/accessories/wallets-and-money-clips",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Wallets",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t3_06_lenovo_laptops",
+      "url": "https://www.lenovo.com/us/en/c/laptops/",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Laptops",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t3_07_target_coffee",
+      "url": "https://www.target.com/c/coffee-makers-kitchen-dining/-/N-5xtri",
+      "tier": "tier_3_ecommerce",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Coffee Makers",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t4_01_scrapingcourse_cf",
+      "url": "https://www.scrapingcourse.com/cloudflare-challenge",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "You bypassed the Cloudflare challenge"
+      ],
+      "min_word_count": 20
+    },
+    {
+      "id": "t4_02_scrapingcourse_antibot",
+      "url": "https://www.scrapingcourse.com/antibot-challenge",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "You bypassed the Anti-bot challenge"
+      ],
+      "min_word_count": 20
+    },
+    {
+      "id": "t4_03_g2_category",
+      "url": "https://www.g2.com/categories/web-scraping",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Web Scraping",
+        "Reviews"
+      ],
+      "min_word_count": 250
+    },
+    {
+      "id": "t4_04_capterra_category",
+      "url": "https://www.capterra.com/web-scraping-software/",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Web Scraping",
+        "Compare"
+      ],
+      "min_word_count": 250
+    },
+    {
+      "id": "t4_05_zillow_austin",
+      "url": "https://www.zillow.com/austin-tx/",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Austin",
+        "homes"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t4_06_walmart_category",
+      "url": "https://www.walmart.com/browse/electronics/headphones/3944_133251_1095191",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Headphones",
+        "$"
+      ],
+      "min_word_count": 200
+    },
+    {
+      "id": "t4_07_glassdoor_category",
+      "url": "https://www.glassdoor.com/Explore/top-information-technology-companies_IS.4,26_ISEC10013.htm",
+      "tier": "tier_4_antibot",
+      "robots_checked_date": "2026-12-22",
+      "expected_markers": [
+        "Information Technology",
+        "Reviews"
+      ],
+      "min_word_count": 200
+    }
+  ]
+}
