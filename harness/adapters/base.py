@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 import base64
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+import math
 import os
 import re
 import urllib.parse
@@ -36,6 +37,23 @@ class AdapterResult:
     mode_used: str
     direct_cost_usd: float | None = None
     error: str | None = None
+    reported_credits: float | None = None
+
+
+def parse_credit_header(raw_value: str | None) -> float | None:
+    """Parse an integer/float credit-cost response header safely."""
+    if raw_value is None:
+        return None
+    stripped = raw_value.strip()
+    if not stripped:
+        return None
+    try:
+        value = float(stripped)
+    except ValueError:
+        return None
+    if not math.isfinite(value):
+        return None
+    return value
 
 
 def sanitize_error_message(message: str, secrets: Iterable[str | None] = ()) -> str:

@@ -7,7 +7,7 @@ import time
 
 import httpx
 
-from harness.adapters.base import AdapterResult, BaseAdapter
+from harness.adapters.base import AdapterResult, BaseAdapter, parse_credit_header
 
 # ZenRows docs recommend >=180s client timeout to avoid HTTP 499 (CTX0001) disconnects.
 ZENROWS_TIMEOUT_SECONDS = 180.0
@@ -64,6 +64,7 @@ class ZenRowsAdapter(BaseAdapter):
 
             raw_body = resp.text if resp.status_code == 200 else ""
             content_bytes = len(resp.content) if resp.status_code == 200 else 0
+            reported_credits = parse_credit_header(resp.headers.get("X-Request-Credits"))
 
             return AdapterResult(
                 provider=self.name,
@@ -75,6 +76,7 @@ class ZenRowsAdapter(BaseAdapter):
                 raw_body=raw_body,
                 mode_used=mode_used,
                 error=None if resp.status_code == 200 else f"zenrows_http_{resp.status_code}",
+                reported_credits=reported_credits,
             )
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000.0

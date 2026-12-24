@@ -339,3 +339,190 @@ def test_scrapingbee_bearer_header_and_zenrows_timeout(monkeypatch) -> None:
         cfg["verified_by_human"] is True
         for cfg in pricing_rules["providers"].values()
     )
+
+
+def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> None:
+    import asyncio
+    import json
+    from pathlib import Path
+
+    import httpx
+    import pytest
+
+    from harness.adapters.base import parse_credit_header
+    from harness.adapters.scraperapi import SCRAPERAPI_TIMEOUT_SECONDS, ScraperAPIAdapter
+    from harness.adapters.scrapingbee import ScrapingBeeAdapter
+    from harness.adapters.zenrows import ZenRowsAdapter
+    from harness.pricing import calculate_attempt_cost
+    from harness.run import build_run_record
+
+    assert parse_credit_header("25") == pytest.approx(25.0)
+    assert parse_credit_header(" 1.5 ") == pytest.approx(1.5)
+    assert parse_credit_header("") is None
+    assert parse_credit_header(None) is None
+    assert parse_credit_header("not-a-number") is None
+    assert parse_credit_header("nan") is None
+    assert parse_credit_header("inf") is None
+
+    monkeypatch.setenv("SCRAPERAPI_API_KEY", "sa-test-secret")
+    monkeypatch.setenv("ZENROWS_API_KEY", "zr-test-secret")
+    monkeypatch.setenv("SCRAPINGBEE_API_KEY", "spb-test-secret")
+
+    sa_requests: list[httpx.Request] = []
+
+    def sa_handler(request: httpx.Request) -> httpx.Response:
+        sa_requests.append(request)
+        return httpx.Response(
+            status_code=200,
+            headers={"sa-credit-cost": "25", "Sa-Status-Code": "200"},
+            text="<html><body>ok</body></html>",
+        )
+
+    def zr_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            status_code=200,
+            headers={"X-Request-Credits": "25"},
+            text="<html><body>ok</body></html>",
+        )
+
+    def spb_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            status_code=200,
+            headers={"Spb-cost": "75"},
+            text="<html><body>ok</body></html>",
+        )
+
+    tier4_entry = {
+        "id": "t4_mock_target",
+        "url": "https://example.org/antibot",
+        "tier": "tier_4_antibot",
+        "robots_checked_date": "2026-12-22",
+        "expected_markers": ["ok"],
+        "min_word_count": 1,
+    }
+
+    async def _run() -> tuple:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(sa_handler)) as c1:
+            sa_res = await ScraperAPIAdapter().fetch(c1, tier4_entry)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(zr_handler)) as c2:
+            zr_res = await ZenRowsAdapter().fetch(c2, tier4_entry)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(spb_handler)) as c3:
+            spb_res = await ScrapingBeeAdapter().fetch(c3, tier4_entry)
+        return sa_res, zr_res, spb_res
+
+    sa_res, zr_res, spb_res = asyncio.run(_run())
+
+    assert len(sa_requests) == 1
+    sa_req = sa_requests[0]
+    assert sa_req.url.params.get("render") == "true"
+    assert sa_req.url.params.get("premium") == "true"
+    assert "ultra_premium" not in sa_req.url.params
+    assert sa_req.extensions.get("timeout", {}).get("read") == SCRAPERAPI_TIMEOUT_SECONDS
+    assert sa_res.mode_used == "premium_proxy_with_js"
+    assert sa_res.reported_credits == pytest.approx(25.0)
+    assert zr_res.reported_credits == pytest.approx(25.0)
+    assert spb_res.reported_credits == pytest.approx(75.0)
+
+    pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
+    pricing_rules = json.loads(pricing_path.read_text(encoding="utf-8"))
+    evaluation = evaluate_response(
+        body=sa_res.raw_body,
+        http_status=sa_res.http_status,
+        url_entry=tier4_entry,
+    )
+    cost_info = calculate_attempt_cost(
+        provider="scraperapi",
+        mode=sa_res.mode_used,
+        http_status=sa_res.http_status,
+        clean=evaluation["clean"],
+        pricing_rules=pricing_rules,
+        tier=tier4_entry["tier"],
+    )
+    record = build_run_record(sa_res, evaluation, cost_info)
+    assert record["reported_credits"] == pytest.approx(25.0)
+    assert record["credits_charged"] == pytest.approx(25.0)
+
+
+def test_apify_wait_60_and_single_fallback_poll(monkeypatch) -> None:
+    import asyncio
+
+    import httpx
+    import pytest
+
+    from harness.adapters.apify import APIFY_WAIT_TIMEOUT_SECONDS, ApifyAdapter
+
+    monkeypatch.setenv("APIFY_API_TOKEN", "apify-test-token")
+    assert APIFY_WAIT_TIMEOUT_SECONDS >= 75.0
+
+    calls: list[httpx.Request] = []
+
+    def polling_handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        if request.method == "POST":
+            return httpx.Response(
+                status_code=201,
+                json={
+                    "data": {
+                        "id": "run_abc123",
+                        "status": "RUNNING",
+                        "defaultDatasetId": None,
+                        "usageTotalUsd": 0.0012,
+                    }
+                },
+            )
+        if "/v2/actor-runs/run_abc123" in str(request.url):
+            return httpx.Response(
+                status_code=200,
+                json={
+                    "data": {
+                        "id": "run_abc123",
+                        "status": "SUCCEEDED",
+                        "defaultDatasetId": "ds_xyz789",
+                        "usageTotalUsd": 0.0048,
+                    }
+                },
+            )
+        return httpx.Response(
+            status_code=200,
+            json=[
+                {
+                    "crawl": {"httpStatusCode": 200},
+                    "html": "<html><body><h1>ok</h1></body></html>",
+                }
+            ],
+        )
+
+    tier1_entry = {
+        "id": "t1_mock_apify",
+        "url": "https://example.org/docs",
+        "tier": "tier_1_static",
+        "robots_checked_date": "2026-12-22",
+        "expected_markers": ["ok"],
+        "min_word_count": 1,
+    }
+
+    async def _run_polled() -> object:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(polling_handler)) as client:
+            return await ApifyAdapter().fetch(client, tier1_entry)
+
+    result = asyncio.run(_run_polled())
+
+    assert len(calls) == 3
+    post_req, poll_req, items_req = calls
+
+    assert post_req.method == "POST"
+    assert post_req.url.params.get("waitForFinish") == "60"
+    assert post_req.extensions.get("timeout", {}).get("read") >= 75.0
+    assert post_req.headers.get("Authorization") == "Bearer apify-test-token"
+
+    assert poll_req.method == "GET"
+    assert str(poll_req.url) == "https://api.apify.com/v2/actor-runs/run_abc123?waitForFinish=60"
+    assert poll_req.headers.get("Authorization") == "Bearer apify-test-token"
+    assert poll_req.extensions.get("timeout", {}).get("read") >= 75.0
+
+    assert items_req.method == "GET"
+    assert str(items_req.url).startswith("https://api.apify.com/v2/datasets/ds_xyz789/items")
+
+    assert result.http_status == 200
+    assert result.error is None
+    assert result.direct_cost_usd == pytest.approx(0.0048)

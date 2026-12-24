@@ -9,12 +9,17 @@ import httpx
 
 from harness.adapters.base import AdapterResult, BaseAdapter, DEFAULT_TIMEOUT_SECONDS
 
+# Apify allows waitForFinish up to 60s; keep httpx read timeout >= 75s so the client
+# does not disconnect before Apify's synchronous wait window completes.
+APIFY_WAIT_TIMEOUT_SECONDS = 75.0
+
 
 class ApifyAdapter(BaseAdapter):
     name = "apify"
     runs_endpoint = (
-        "https://api.apify.com/v2/acts/apify~website-content-crawler/runs?waitForFinish=45"
+        "https://api.apify.com/v2/acts/apify~website-content-crawler/runs?waitForFinish=60"
     )
+    actor_runs_base = "https://api.apify.com/v2/actor-runs"
     datasets_base = "https://api.apify.com/v2/datasets"
 
     def required_env_vars(self) -> tuple[str, ...]:
@@ -62,7 +67,7 @@ class ApifyAdapter(BaseAdapter):
                 self.runs_endpoint,
                 json=actor_input,
                 headers=headers,
-                timeout=DEFAULT_TIMEOUT_SECONDS + 10.0,
+                timeout=APIFY_WAIT_TIMEOUT_SECONDS,
             )
             if run_resp.status_code not in (200, 201):
                 elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -82,8 +87,36 @@ class ApifyAdapter(BaseAdapter):
             if run_data.get("usageTotalUsd") is not None:
                 direct_cost_usd = float(run_data["usageTotalUsd"])
 
+            run_id = run_data.get("id")
             run_status = run_data.get("status")
             dataset_id = run_data.get("defaultDatasetId")
+
+            if run_status in ("RUNNING", "READY") and run_id:
+                poll_url = f"{self.actor_runs_base}/{run_id}?waitForFinish=60"
+                poll_resp = await client.get(
+                    poll_url,
+                    headers={"Authorization": f"Bearer {api_token}"},
+                    timeout=APIFY_WAIT_TIMEOUT_SECONDS,
+                )
+                if poll_resp.status_code != 200:
+                    elapsed_ms = (time.perf_counter() - start) * 1000.0
+                    return AdapterResult(
+                        provider=self.name,
+                        url_id=url_entry["id"],
+                        tier=tier,
+                        http_status=poll_resp.status_code,
+                        latency_ms=round(elapsed_ms, 2),
+                        content_bytes=0,
+                        raw_body="",
+                        mode_used=mode_used,
+                        direct_cost_usd=direct_cost_usd,
+                        error=f"apify_poll_http_{poll_resp.status_code}",
+                    )
+                run_data = (poll_resp.json().get("data") or {})
+                if run_data.get("usageTotalUsd") is not None:
+                    direct_cost_usd = float(run_data["usageTotalUsd"])
+                run_status = run_data.get("status")
+                dataset_id = run_data.get("defaultDatasetId") or dataset_id
 
             if run_status != "SUCCEEDED" or not dataset_id:
                 elapsed_ms = (time.perf_counter() - start) * 1000.0

@@ -159,6 +159,7 @@ def build_run_record(
         "matched_markers": evaluation["matched_markers"],
         "billed": cost_info["billed"],
         "credits_charged": cost_info["credits_charged"],
+        "reported_credits": adapter_result.reported_credits,
         "cost_usd": cost_info["cost_usd"],
         "error": adapter_result.error,
     }
