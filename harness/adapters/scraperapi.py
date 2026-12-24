@@ -1,0 +1,92 @@
+"""ScraperAPI Standard API (api.scraperapi.com) adapter."""
+
+from __future__ import annotations
+
+import os
+import time
+
+import httpx
+
+from harness.adapters.base import AdapterResult, BaseAdapter
+
+# ScraperAPI retries internally for up to 70s and bills client-cancelled requests
+# closed before 70s, so use a 75s client timeout.
+SCRAPERAPI_TIMEOUT_SECONDS = 75.0
+
+
+class ScraperAPIAdapter(BaseAdapter):
+    name = "scraperapi"
+    endpoint = "https://api.scraperapi.com"
+
+    def required_env_vars(self) -> tuple[str, ...]:
+        return ("SCRAPERAPI_API_KEY",)
+
+    def select_mode(self, tier: str) -> str:
+        if tier == "tier_1_static":
+            return "plain_http"
+        if tier == "tier_2_js_spa":
+            return "js_rendering"
+        # Note: ultra_premium=true is restricted to paid plans and returns 403 on the
+        # free tier/trial; premium=true&render=true keeps tier_4_antibot reproducible
+        # on the free tier.
+        return "premium_proxy_with_js"
+
+    def _build_params(self, api_key: str, url: str, tier: str) -> dict[str, str]:
+        params: dict[str, str] = {
+            "api_key": api_key,
+            "url": url,
+        }
+        if tier == "tier_2_js_spa":
+            params["render"] = "true"
+        elif tier in ("tier_3_ecommerce", "tier_4_antibot"):
+            # ultra_premium=true is restricted to paid plans and returns 403 on free
+            # tier/trial; premium=true&render=true keeps the benchmark reproducible on
+            # the free tier across both Tier 3 and Tier 4.
+            params["render"] = "true"
+            params["premium"] = "true"
+        return params
+
+    async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
+        tier = url_entry["tier"]
+        mode_used = self.select_mode(tier)
+        api_key = (os.environ.get("SCRAPERAPI_API_KEY") or "").strip()
+        params = self._build_params(api_key=api_key, url=url_entry["url"], tier=tier)
+
+        start = time.perf_counter()
+        try:
+            resp = await client.get(
+                self.endpoint,
+                params=params,
+                timeout=SCRAPERAPI_TIMEOUT_SECONDS,
+            )
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+
+            sa_status = resp.headers.get("Sa-Status-Code", "").strip()
+            if resp.status_code == 200 and sa_status.isdigit():
+                target_status = int(sa_status)
+            else:
+                target_status = resp.status_code
+
+            raw_body = resp.text if resp.status_code == 200 else ""
+            content_bytes = len(resp.content) if resp.status_code == 200 else 0
+
+            return AdapterResult(
+                provider=self.name,
+                url_id=url_entry["id"],
+                tier=tier,
+                http_status=target_status,
+                latency_ms=round(elapsed_ms, 2),
+                content_bytes=content_bytes,
+                raw_body=raw_body,
+                mode_used=mode_used,
+                error=None if resp.status_code == 200 else f"scraperapi_http_{resp.status_code}",
+            )
+        except Exception as exc:
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            return self.handle_http_exception(
+                exc,
+                url_entry=url_entry,
+                mode_used=mode_used,
+                latency_ms=elapsed_ms,
+                extra_secrets=(api_key,),
+            )

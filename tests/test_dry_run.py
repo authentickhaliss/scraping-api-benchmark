@@ -20,13 +20,11 @@ from harness.run import (
 
 ALL_ENV_VARS = (
     "FIRECRAWL_API_KEY",
-    "BRIGHTDATA_API_KEY",
-    "BRIGHTDATA_ZONE",
+    "SCRAPERAPI_API_KEY",
     "APIFY_API_TOKEN",
     "ZYTE_API_KEY",
     "SCRAPINGBEE_API_KEY",
-    "OXYLABS_USERNAME",
-    "OXYLABS_PASSWORD",
+    "ZENROWS_API_KEY",
 )
 
 
@@ -43,6 +41,9 @@ def test_dry_run_exits_zero_with_missing_env_vars_and_validates_all_providers(
     assert exit_code == 0
     assert "DRY_RUN_OK" in captured.out
     assert "selected_urls=1" in captured.out
+    assert "scraperapi" in ADAPTER_REGISTRY
+    assert "zenrows" in ADAPTER_REGISTRY
+    assert "oxylabs" not in ADAPTER_REGISTRY
     for provider_name in ADAPTER_REGISTRY:
         assert provider_name in captured.out
 
@@ -124,8 +125,15 @@ def test_serialized_results_strip_all_raw_html_and_secrets() -> None:
     assert "UNIQUE_NEVER_PERSIST_HTML_PAYLOAD" not in serialized
 
     redacted = sanitize_error_message(
-        "GET https://app.scrapingbee.com/api/v1/?api_key=SUPER_SECRET_123&url=https://example.com failed",
+        "GET https://api.zenrows.com/v1/?apikey=SUPER_SECRET_123&url=https://example.com failed",
         secrets=("SUPER_SECRET_123",),
     )
     assert "SUPER_SECRET_123" not in redacted
     assert "[REDACTED]" in redacted
+
+    redacted_sa = sanitize_error_message(
+        "GET https://api.scraperapi.com?api_key=SA_SECRET_789&url=https://example.com failed",
+        secrets=("SA_SECRET_789",),
+    )
+    assert "SA_SECRET_789" not in redacted_sa
+    assert "[REDACTED]" in redacted_sa

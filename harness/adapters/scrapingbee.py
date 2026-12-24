@@ -1,4 +1,4 @@
-"""ScrapingBee HTML API (/api/v1/) adapter."""
+"""ScrapingBee HTML API (/api/v1) adapter."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from harness.adapters.base import AdapterResult, BaseAdapter, DEFAULT_TIMEOUT_SE
 
 class ScrapingBeeAdapter(BaseAdapter):
     name = "scrapingbee"
-    endpoint = "https://app.scrapingbee.com/api/v1/"
+    endpoint = "https://app.scrapingbee.com/api/v1"
 
     def required_env_vars(self) -> tuple[str, ...]:
         return ("SCRAPINGBEE_API_KEY",)
@@ -26,9 +26,8 @@ class ScrapingBeeAdapter(BaseAdapter):
             return "premium_proxy_with_js"
         return "stealth_proxy_with_js"
 
-    def _build_params(self, api_key: str, url: str, tier: str) -> dict[str, str]:
+    def _build_params(self, url: str, tier: str) -> dict[str, str]:
         params: dict[str, str] = {
-            "api_key": api_key,
             "url": url,
         }
         if tier == "tier_1_static":
@@ -47,13 +46,15 @@ class ScrapingBeeAdapter(BaseAdapter):
         tier = url_entry["tier"]
         mode_used = self.select_mode(tier)
         api_key = (os.environ.get("SCRAPINGBEE_API_KEY") or "").strip()
-        params = self._build_params(api_key=api_key, url=url_entry["url"], tier=tier)
+        params = self._build_params(url=url_entry["url"], tier=tier)
+        headers = {"Authorization": f"Bearer {api_key}"}
 
         start = time.perf_counter()
         try:
             resp = await client.get(
                 self.endpoint,
                 params=params,
+                headers=headers,
                 timeout=DEFAULT_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0

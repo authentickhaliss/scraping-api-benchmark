@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "last_updated_utc": "2026-12-22T00:00:00Z",
+  "last_updated_utc": "2026-12-24T00:00:00Z",
   "notes": "Baseline entry-plan rates and documented credit multipliers. Verify live docs before each monthly run.",
   "providers": {
     "firecrawl": {
       "display_name": "Firecrawl",
-      "product_endpoint": "Scrape API (/v1/scrape)",
+      "product_endpoint": "Scrape API (/v2/scrape)",
       "pricing_model": "credits_subscription",
       "free_tier": {
         "available": true,
@@ -17,76 +17,83 @@
         "name": "Hobby (Monthly)",
         "monthly_usd": 19.0,
         "annual_equiv_monthly_usd": 16.0,
-        "included_credits": 5000,
-        "base_usd_per_1k_credits": 3.80,
+        "included_credits": 15000,
+        "base_usd_per_1k_credits": 1.2667,
         "credits_roll_over": false
       },
       "credit_multipliers": {
         "plain_http": 1,
         "js_rendering": 1,
-        "premium_proxy_with_js": 5,
-        "stealth_proxy_with_js": 5,
+        "premium_proxy_no_js": 1,
+        "premium_proxy_with_js": 1,
+        "stealth_proxy_with_js": 1,
         "markdown_output_addon": 0,
-        "structured_json_addon": 4
+        "structured_json_addon": 4,
+        "notes": "Enhanced/auto proxy carries +0 surcharge (1 credit/page flat). Documented scrape option add-ons: JSON format (+4/page), PDF parsing (+1/PDF page; unparsed PDFs >10 MB +1/PDF page), prompt injection check (+4/page; 5 credits if scrape fails after guard runs), Zero Data Retention (+1/page)."
       },
       "billing_on_status": {
         "http_200_clean": true,
         "http_200_soft_block": true,
         "http_401_403_429": false,
         "http_404": true,
+        "http_410": false,
         "http_500": true,
         "timeout_no_doc": false
       },
       "docs_url": "https://docs.firecrawl.dev/billing",
       "pricing_url": "https://www.firecrawl.dev/pricing",
-      "verified_by_human": false
+      "verified_by_human": true
     },
-    "brightdata": {
-      "display_name": "Bright Data",
-      "product_endpoint": "Web Unlocker API",
-      "pricing_model": "pay_as_you_go_per_1k",
+    "scraperapi": {
+      "display_name": "ScraperAPI",
+      "product_endpoint": "Standard API (https://api.scraperapi.com)",
+      "pricing_model": "credits_subscription",
       "free_tier": {
         "available": true,
         "recurring_monthly": true,
-        "allowance": "5,000 credits/month (no card)",
+        "allowance": "5,000-credit 7-day trial, then 1,000 credits/month (no card)",
         "expires_days": null
       },
       "entry_paid_plan": {
-        "name": "Pay-As-You-Go",
-        "monthly_usd": 0.0,
-        "annual_equiv_monthly_usd": 0.0,
-        "included_credits": 0,
-        "base_usd_per_1k_requests": 1.50,
-        "credits_roll_over": true
+        "name": "Hobby (Monthly)",
+        "monthly_usd": 49.0,
+        "annual_equiv_monthly_usd": 44.1,
+        "included_credits": 100000,
+        "base_usd_per_1k_credits": 0.49,
+        "credits_roll_over": false
       },
       "credit_multipliers": {
         "plain_http": 1,
-        "js_rendering": 1,
-        "premium_proxy_with_js": 1,
-        "stealth_proxy_with_js": 1,
-        "markdown_output_addon": 0,
-        "notes": "Single per-successful-request rate includes automatic proxy rotation, JS rendering, and CAPTCHA solving."
+        "js_rendering": 10,
+        "premium_proxy_no_js": 10,
+        "premium_proxy_with_js": 25,
+        "stealth_proxy_no_js": 30,
+        "stealth_proxy_with_js": 75,
+        "markdown_output_addon": 0
       },
       "billing_on_status": {
         "http_200_clean": true,
         "http_200_soft_block": true,
         "http_401_403_429": false,
-        "http_404": false,
+        "http_404": true,
+        "http_410": false,
         "http_500": false,
-        "timeout_no_doc": false
+        "timeout_no_doc": false,
+        "notes": "Billed only on HTTP 200 and 404 responses; server-side failures after 70s retries return 500 unbilled, but client-side cancellations before 70s are billed (adapter timeout is 75s)."
       },
-      "docs_url": "https://docs.brightdata.com/scraping-automation/web-unlocker/introduction",
-      "pricing_url": "https://brightdata.com/pricing",
-      "verified_by_human": false
+      "notes": "Domain base costs: Normal (flat) Requests = 1, E-Commerce (Amazon, Walmart, eBay) = 5, SERP (Google, Bing, all subdomains) = 25, Social Media (LinkedIn) = 30. Bot-protected domain bypass adds 10 credits/scrape (Cloudflare, Cloudflare Turnstile, Datadome, PerimeterX/Human, Akamai). ultra_premium=true (30 credits) and ultra_premium=true&render=true (75 credits) are restricted to Paid Plans only. Every response returns the exact per-request credit cost in the sa-credit-cost header.",
+      "docs_url": "https://docs.scraperapi.com/getting-started/quick-start/credits-and-requests-costs",
+      "pricing_url": "https://www.scraperapi.com/pricing/",
+      "verified_by_human": true
     },
     "zyte": {
       "display_name": "Zyte API",
-      "product_endpoint": "Zyte API (/v1/extract)",
+      "product_endpoint": "Zyte API (https://api.zyte.com/v1/extract)",
       "pricing_model": "pay_as_you_go_tiered_by_domain",
       "free_tier": {
         "available": true,
         "recurring_monthly": false,
-        "allowance": "$5 trial credit",
+        "allowance": "$5 initial free credit (first billing month / 30 days, no card)",
         "expires_days": 30
       },
       "entry_paid_plan": {
@@ -95,7 +102,7 @@
         "annual_equiv_monthly_usd": 0.0,
         "included_credits": 0,
         "base_usd_per_1k_requests": 0.13,
-        "credits_roll_over": true
+        "credits_roll_over": false
       },
       "tiered_usd_per_1k": {
         "http_only_by_site_tier": {
@@ -118,68 +125,72 @@
         "http_200_clean": true,
         "http_200_soft_block": true,
         "http_401_403_429": false,
-        "http_404": false,
+        "http_404": true,
         "http_500": false,
         "timeout_no_doc": false
       },
-      "docs_url": "https://docs.zyte.com/zyte-api/usage/pricing.html",
+      "notes": "Automatic 5-tier domain assignment (new domain/request-type combinations start on a temporary tier until enough data is gathered; reviewed quarterly with 2 weeks notice). Verified PAYG ranges per 1,000 responses: HTTP (httpResponseBody) $0.13-$1.27, Browser (browserHtml) $1.01-$16.08; PAYG has $0 commitment and $100/mo default spending limit (lowest monthly commitment tier is $100/mo with $200 spending limit; unused commitment is non-refundable and does not roll over). Outer API errors (400/401/403 account suspended/421/422/429/451/500/503/520 ban/521 permanent download error) cost $0; outer HTTP 200 responses with non-ban target statusCode (e.g., 404) are billed. Target 403 billing is conditional: free when Zyte classifies it as a ban (520/521), billed when returned inside HTTP 200 for a non-ban reason. PAYG add-ons: Markdown same as pageContent (no extra cost with pageContent or fullPage scope), Automatic extraction $0.27-$1.07/1K per data type (serp free), Screenshots $1.34/1K; default rate limit 3,000 RPM. Per-request cost is not returned in /v1/extract response headers; post-run reconciliation uses the Stats API (https://zyte-api-stats.zyte.com/api/stats with cost_microusd_avg and groupby_domain=true, or /api/v1/stats for multicurrency, dashboard API key auth, 20 RPM).",
+      "docs_url": "https://docs.zyte.com/zyte-api/pricing.html",
       "pricing_url": "https://www.zyte.com/pricing/",
-      "verified_by_human": false
+      "verified_by_human": true
     },
     "apify": {
       "display_name": "Apify",
-      "product_endpoint": "apify/website-content-crawler",
+      "product_endpoint": "apify/website-content-crawler (https://api.apify.com/v2/acts/apify~website-content-crawler/runs)",
       "pricing_model": "compute_units_plus_proxies",
       "free_tier": {
         "available": true,
         "recurring_monthly": true,
-        "allowance": "$5/month prepaid usage (no card)",
+        "allowance": "$5/month prepaid usage (no card, hard-stops at $5, 16 GB RAM, 5 max concurrent runs)",
         "expires_days": null
       },
       "entry_paid_plan": {
         "name": "Starter",
         "monthly_usd": 19.0,
-        "annual_equiv_monthly_usd": 19.0,
+        "annual_equiv_monthly_usd": 17.0,
         "included_usage_usd": 19.0,
         "usd_per_compute_unit": 0.20,
+        "residential_proxy_usd_per_gb": 8.0,
         "credits_roll_over": false
       },
       "estimated_usd_per_1k": {
         "raw_http_crawler": 0.20,
         "headless_browser_low": 0.50,
         "headless_browser_high": 5.00,
-        "unblocker_addon_per_1k": 1.50,
-        "notes": "Actual run cost is computed directly from Apify run usageTotalUsd API field rather than fixed multipliers."
+        "unblocker_addon_per_1k": 0.15,
+        "notes": "Actual run cost is computed directly from Apify run usageTotalUsd API field rather than fixed multipliers. Actor page estimates ($0.20/1K raw HTTP, $0.50-$5.00/1K headless browser) were benchmarked at an older $0.25/CU baseline; Unblocker is listed at $0.15/1,000 units on Free/Starter ($0.13 Scale, $0.10 Business) without a unit-to-request ratio on /pricing."
       },
       "billing_on_status": {
         "http_200_clean": true,
         "http_200_soft_block": true,
         "http_401_403_429": true,
         "http_404": true,
+        "http_410": true,
         "http_500": true,
         "timeout_no_doc": true,
-        "notes": "Compute units and proxy traffic are billed for Actor execution time regardless of target HTTP response."
+        "notes": "Platform usage (compute units, proxies, storage, data transfer, including retries on failed target requests) is billed for executed Actor runs regardless of target HTTP response; pre-start Apify API rejections (401/402/429) do not start a run ($0)."
       },
-      "docs_url": "https://apify.com/apify/website-content-crawler",
+      "notes": "Compute Unit (CU) = 1 GB (1,024 MB) RAM x 1 hour (duration measured to the second). Live CU rates: $0.20/CU on Free and Starter ($19/mo monthly, $17/mo billed annually with 10% discount, $19/mo prepaid usage), $0.16/CU on Scale ($199/mo, $179/mo annual), $0.13/CU on Business ($999/mo, $899/mo annual). Residential proxies: $8/GB on Free and Starter, $7.50/GB on Scale, $7/GB on Business; Datacenter proxies: 5 IPs included on Free, 30 IPs then $1/IP on Starter; Google SERP: $2.50/1,000 SERPs on Free/Starter; Unblocker: $0.15/1,000 units on Free/Starter. Canonical apify/website-content-crawler (https://apify.com/apify/website-content-crawler) is a pay-per-usage Actor (no developer markup on top of platform usage, unlike pay-per-event Actors); actual run cost is returned in usageTotalUsd (with itemized breakdown in usageUsd for authenticated runs owned by the account) on /v2/actor-runs/:runId (replacing deprecated /v2/actors/:actorId/runs/:runId). Single-URL runs incur container cold-start CU overhead compared to batched crawls. Target-site HTTP errors (403/404/410/500/target timeout) during an executed Actor run bill actual compute/proxy usage (usageTotalUsd > 0), including retries when a request fails; pre-start Apify API rejections (401/402/429, where no Actor run starts) bill $0. Unused prepaid usage does not roll over and expires at the end of each billing cycle (credits_roll_over: false; unused usage transfers only on plan downgrade). Free plan ($5/mo prepaid, no card, 16 GB RAM, 5 max concurrent runs, Apify Proxy within platform only) hard-stops at $5 with no PAYG overage; paid plans pause at default limit unless custom usage limit is raised (max $100 Starter, $1,000 Scale, $5,000 Business; immediate overage invoicing at $20 Starter, $200 Scale/Business).",
+      "docs_url": "https://docs.apify.com/account/subscriptions",
       "pricing_url": "https://apify.com/pricing",
-      "verified_by_human": false
+      "verified_by_human": true
     },
     "scrapingbee": {
       "display_name": "ScrapingBee",
-      "product_endpoint": "HTML API (/api/v1/)",
+      "product_endpoint": "HTML API (https://app.scrapingbee.com/api/v1)",
       "pricing_model": "credits_subscription",
       "free_tier": {
         "available": true,
         "recurring_monthly": false,
-        "allowance": "1,000 trial credits",
+        "allowance": "1,000 trial credits (no card, 5 concurrent requests)",
         "expires_days": 14
       },
       "entry_paid_plan": {
         "name": "Hobby",
         "monthly_usd": 19.0,
-        "annual_equiv_monthly_usd": 19.0,
-        "included_credits": 75000,
-        "base_usd_per_1k_credits": 0.2533,
+        "annual_equiv_monthly_usd": null,
+        "included_credits": 100000,
+        "base_usd_per_1k_credits": 0.19,
         "credits_roll_over": false
       },
       "credit_multipliers": {
@@ -199,46 +210,50 @@
         "http_500": false,
         "timeout_no_doc": false
       },
+      "notes": "Stealth proxy always includes JS rendering (75 credits, no non-JS option); render_js=true (5 credits) is enabled by default unless render_js=false is passed. Billed statuses: 200, 404, 410 (and target 413 per HTML API docs); all other statuses including 401/403/429/500 cost 0 credits (by default transparent_status_code=false maps target 401/403/503 to unbilled 500). Auto-Mode (mode=auto, GET only) escalates tiers and charges only the succeeding tier (0 on failure), reported via Spb-auto-cost (standard requests use Spb-cost); ai_query adds +5 credits; HTML API targeting Google URLs costs 15 credits on classic/premium proxies (75 on stealth). Unused monthly credits expire at renewal (no rollover; unused credits transfer only on plan upgrade/downgrade); both /pricing/ and the updated available-plans-explained KB article (2026-12-23) confirm Hobby at 100,000 credits for $19/mo (monthly-only, excl. VAT).",
       "docs_url": "https://www.scrapingbee.com/documentation/",
-      "pricing_url": "https://help.scrapingbee.com/en/article/available-plans-explained-kbinm/",
-      "verified_by_human": false
+      "pricing_url": "https://www.scrapingbee.com/pricing/",
+      "verified_by_human": true
     },
-    "oxylabs": {
-      "display_name": "Oxylabs",
-      "product_endpoint": "Web Scraper API (/v1/queries)",
-      "pricing_model": "results_subscription",
+    "zenrows": {
+      "display_name": "ZenRows",
+      "product_endpoint": "Fetch API (https://api.zenrows.com/v1/)",
+      "pricing_model": "credits_subscription",
       "free_tier": {
         "available": true,
-        "recurring_monthly": false,
-        "allowance": "2,000 trial results (7 days)",
-        "expires_days": 7
+        "recurring_monthly": true,
+        "allowance": "5,000 credits/month (no card)",
+        "expires_days": null
       },
       "entry_paid_plan": {
-        "name": "Micro",
-        "monthly_usd": 49.0,
-        "annual_equiv_monthly_usd": 44.10,
-        "base_usd_per_1k_requests": 1.15,
+        "name": "Build B1 (Monthly)",
+        "monthly_usd": 19.0,
+        "annual_equiv_monthly_usd": 16.0,
+        "included_credits": 45000,
+        "base_usd_per_1k_credits": 0.4222,
         "credits_roll_over": false
       },
       "credit_multipliers": {
         "plain_http": 1,
-        "js_rendering": 1,
-        "premium_proxy_with_js": 1,
-        "stealth_proxy_with_js": 1,
-        "notes": "Verify exact Micro plan per-1k rate for general web vs. e-commerce targets and whether render=html changes result cost."
+        "js_rendering": 5,
+        "premium_proxy_no_js": 10,
+        "premium_proxy_with_js": 25,
+        "stealth_proxy_with_js": 25,
+        "markdown_output_addon": 0
       },
       "billing_on_status": {
         "http_200_clean": true,
         "http_200_soft_block": true,
-        "http_401_403_429": true,
+        "http_401_403_429": false,
         "http_404": true,
+        "http_410": true,
         "http_500": false,
-        "timeout_no_doc": false,
-        "notes": "Documented rule bills 2xx and 4xx target responses; skips 5xx/6xx Oxylabs system errors."
+        "timeout_no_doc": false
       },
-      "docs_url": "https://developers.oxylabs.io/scraping-solutions/web-scraper-api",
-      "pricing_url": "https://oxylabs.io/pricing",
-      "verified_by_human": false
+      "notes": "No separate stealth tier above 25x: stealth_proxy_with_js maps to the same 25-credit protected config (js_render=true&premium_proxy=true); Adaptive Stealth Mode (mode=auto) starts light, escalates only when needed, and bills only the succeeding setup (1 to 25 credits). Pay-per-success billing charges 200, 404 (RESP002/RESP007), and 410; failed/retried statuses 401 (AUTH001-AUTH003), 403, 422 (RESP001), 429 (AUTH006/AUTH008), 5xx, and 499 (CTX0001 client timeout) are not billed. Free plan (5,000 credits/mo, 5 concurrent requests, 5 MB max response, no top-ups) excludes Zenrows Browser (AUTH012), js_instructions (AUTH010), and standalone Residential Proxies. Plan credits expire at every renewal; paid top-ups roll over once into the next billing period. Per-request cost headers: X-Request-Credits and X-Request-Cost; recommended client timeout >= 180s to avoid HTTP 499 (CTX0001).",
+      "docs_url": "https://docs.zenrows.com/first-steps/pricing",
+      "pricing_url": "https://www.zenrows.com/pricing",
+      "verified_by_human": true
     }
   }
 }

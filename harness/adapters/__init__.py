@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from harness.adapters.apify import ApifyAdapter
 from harness.adapters.base import AdapterResult, BaseAdapter
-from harness.adapters.brightdata import BrightDataAdapter
 from harness.adapters.firecrawl import FirecrawlAdapter
-from harness.adapters.oxylabs import OxylabsAdapter
+from harness.adapters.scraperapi import ScraperAPIAdapter
 from harness.adapters.scrapingbee import ScrapingBeeAdapter
+from harness.adapters.zenrows import ZenRowsAdapter
 from harness.adapters.zyte import ZyteAdapter
 
 ADAPTER_REGISTRY: dict[str, BaseAdapter] = {
     "firecrawl": FirecrawlAdapter(),
-    "brightdata": BrightDataAdapter(),
+    "scraperapi": ScraperAPIAdapter(),
     "zyte": ZyteAdapter(),
     "apify": ApifyAdapter(),
     "scrapingbee": ScrapingBeeAdapter(),
-    "oxylabs": OxylabsAdapter(),
+    "zenrows": ZenRowsAdapter(),
 }
 
 __all__ = [
@@ -24,9 +24,9 @@ __all__ = [
     "AdapterResult",
     "ApifyAdapter",
     "BaseAdapter",
-    "BrightDataAdapter",
     "FirecrawlAdapter",
-    "OxylabsAdapter",
+    "ScraperAPIAdapter",
     "ScrapingBeeAdapter",
+    "ZenRowsAdapter",
     "ZyteAdapter",
 ]

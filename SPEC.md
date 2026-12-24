@@ -8,12 +8,12 @@
 
 ## Providers Tested (6)
 
-1. **Bright Data** — Web Unlocker API
+1. **ScraperAPI** — Standard API (`api.scraperapi.com`)
 2. **Zyte** — Zyte API
-3. **Firecrawl** — `/v1/scrape` API
+3. **Firecrawl** — `/v2/scrape` API
 4. **Apify** — Web Scraper / Actor API
 5. **ScrapingBee** — Web Scraping API
-6. **Oxylabs** — Web Scraper API
+6. **ZenRows** — Fetch API (`/v1/`)
 
 ---
 
@@ -102,7 +102,7 @@ Raw HTML or scraped text is **never** written to `results/results.json`. Only pe
     {
       "provider_id": "firecrawl",
       "provider_name": "Firecrawl",
-      "product_tested": "Scrape API (/v1/scrape)",
+      "product_tested": "Scrape API (/v2/scrape)",
       "provider": "firecrawl",
       "total_attempts": 25,
       "clean_count": 22,

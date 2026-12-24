@@ -80,8 +80,10 @@ def calculate_attempt_cost(
 
     entry_plan = provider_cfg.get("entry_paid_plan", {})
 
-    # Credit-multiplier subscription providers (e.g., Firecrawl, ScrapingBee)
-    if "base_usd_per_1k_credits" in entry_plan:
+    pricing_model = provider_cfg.get("pricing_model", "")
+
+    # Credit-multiplier subscription providers (Firecrawl, ScraperAPI, ScrapingBee, ZenRows)
+    if pricing_model == "credits_subscription" or "base_usd_per_1k_credits" in entry_plan:
         multiplier = _resolve_multiplier(provider_cfg.get("credit_multipliers", {}), mode)
         if not billed:
             return {"billed": False, "credits_charged": 0.0, "cost_usd": 0.0}
@@ -111,7 +113,7 @@ def calculate_attempt_cost(
             "cost_usd": round(rate_per_1k / 1000.0, 8),
         }
 
-    # Per-request providers (e.g., Bright Data, Oxylabs)
+    # Generic per-1k-requests pricing model support
     if "base_usd_per_1k_requests" in entry_plan:
         multiplier = _resolve_multiplier(provider_cfg.get("credit_multipliers", {}), mode)
         if not billed:

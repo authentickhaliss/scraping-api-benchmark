@@ -20,9 +20,11 @@ def pricing_rules() -> dict:
         return json.load(fh)
 
 
-def test_firecrawl_403_unbilled_vs_404_billed_and_stealth_multiplier(
+def test_firecrawl_billing_and_flat_enhanced_proxy_rate(
     pricing_rules: dict,
 ) -> None:
+    expected_single_credit_usd = 1.2667 / 1000.0
+
     unbilled_403 = calculate_attempt_cost(
         provider="firecrawl",
         mode="stealth_proxy_with_js",
@@ -43,7 +45,29 @@ def test_firecrawl_403_unbilled_vs_404_billed_and_stealth_multiplier(
     )
     assert billed_404["billed"] is True
     assert billed_404["credits_charged"] == 1.0
-    assert billed_404["cost_usd"] == pytest.approx(0.0038)
+    assert billed_404["cost_usd"] == pytest.approx(expected_single_credit_usd)
+
+    billed_500 = calculate_attempt_cost(
+        provider="firecrawl",
+        mode="plain_http",
+        http_status=500,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert billed_500["billed"] is True
+    assert billed_500["credits_charged"] == 1.0
+    assert billed_500["cost_usd"] == pytest.approx(expected_single_credit_usd)
+
+    unbilled_timeout = calculate_attempt_cost(
+        provider="firecrawl",
+        mode="plain_http",
+        http_status=None,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert unbilled_timeout["billed"] is False
+    assert unbilled_timeout["credits_charged"] == 0.0
+    assert unbilled_timeout["cost_usd"] == 0.0
 
     stealth_200 = calculate_attempt_cost(
         provider="firecrawl",
@@ -53,8 +77,19 @@ def test_firecrawl_403_unbilled_vs_404_billed_and_stealth_multiplier(
         pricing_rules=pricing_rules,
     )
     assert stealth_200["billed"] is True
-    assert stealth_200["credits_charged"] == 5.0
-    assert stealth_200["cost_usd"] == pytest.approx(0.019)
+    assert stealth_200["credits_charged"] == 1.0
+    assert stealth_200["cost_usd"] == pytest.approx(expected_single_credit_usd)
+
+    premium_200 = calculate_attempt_cost(
+        provider="firecrawl",
+        mode="premium_proxy_with_js",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+    )
+    assert premium_200["billed"] is True
+    assert premium_200["credits_charged"] == 1.0
+    assert premium_200["cost_usd"] == pytest.approx(expected_single_credit_usd)
 
 
 def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
@@ -69,7 +104,7 @@ def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
     )
     assert stealth["billed"] is True
     assert stealth["credits_charged"] == 75.0
-    assert stealth["cost_usd"] == pytest.approx(75.0 * 0.2533 / 1000.0)
+    assert stealth["cost_usd"] == pytest.approx(75.0 * 0.19 / 1000.0)
 
     not_found = calculate_attempt_cost(
         provider="scrapingbee",
@@ -80,7 +115,106 @@ def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
     )
     assert not_found["billed"] is True
     assert not_found["credits_charged"] == 1.0
-    assert not_found["cost_usd"] == pytest.approx(0.2533 / 1000.0)
+    assert not_found["cost_usd"] == pytest.approx(0.19 / 1000.0)
+
+    gone_410 = calculate_attempt_cost(
+        provider="scrapingbee",
+        mode="plain_http",
+        http_status=410,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert gone_410["billed"] is True
+    assert gone_410["credits_charged"] == 1.0
+    assert gone_410["cost_usd"] == pytest.approx(0.19 / 1000.0)
+
+    blocked_403 = calculate_attempt_cost(
+        provider="scrapingbee",
+        mode="plain_http",
+        http_status=403,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert blocked_403["billed"] is False
+    assert blocked_403["cost_usd"] == 0.0
+
+    server_err_500 = calculate_attempt_cost(
+        provider="scrapingbee",
+        mode="plain_http",
+        http_status=500,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert server_err_500["billed"] is False
+    assert server_err_500["cost_usd"] == 0.0
+
+
+def test_zenrows_25x_protected_multiplier_404_billed_and_403_unbilled(
+    pricing_rules: dict,
+) -> None:
+    protected_200 = calculate_attempt_cost(
+        provider="zenrows",
+        mode="premium_proxy_with_js",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+    )
+    assert protected_200["billed"] is True
+    assert protected_200["credits_charged"] == 25.0
+    assert protected_200["cost_usd"] == pytest.approx(25.0 * 0.4222 / 1000.0)
+
+    billed_404 = calculate_attempt_cost(
+        provider="zenrows",
+        mode="plain_http",
+        http_status=404,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert billed_404["billed"] is True
+    assert billed_404["credits_charged"] == 1.0
+    assert billed_404["cost_usd"] == pytest.approx(0.4222 / 1000.0)
+
+    unbilled_403 = calculate_attempt_cost(
+        provider="zenrows",
+        mode="stealth_proxy_with_js",
+        http_status=403,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert unbilled_403["billed"] is False
+    assert unbilled_403["credits_charged"] == 0.0
+    assert unbilled_403["cost_usd"] == 0.0
+
+    billed_410 = calculate_attempt_cost(
+        provider="zenrows",
+        mode="plain_http",
+        http_status=410,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert billed_410["billed"] is True
+    assert billed_410["credits_charged"] == 1.0
+    assert billed_410["cost_usd"] == pytest.approx(0.4222 / 1000.0)
+
+    unbilled_500 = calculate_attempt_cost(
+        provider="zenrows",
+        mode="plain_http",
+        http_status=500,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert unbilled_500["billed"] is False
+    assert unbilled_500["cost_usd"] == 0.0
+
+    unbilled_timeout = calculate_attempt_cost(
+        provider="zenrows",
+        mode="plain_http",
+        http_status=None,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert unbilled_timeout["billed"] is False
+    assert unbilled_timeout["cost_usd"] == 0.0
 
 
 def test_unknown_mode_falls_back_to_plain_http(pricing_rules: dict) -> None:
@@ -93,29 +227,99 @@ def test_unknown_mode_falls_back_to_plain_http(pricing_rules: dict) -> None:
     )
     assert fallback["billed"] is True
     assert fallback["credits_charged"] == 1.0
-    assert fallback["cost_usd"] == pytest.approx(0.2533 / 1000.0)
+    assert fallback["cost_usd"] == pytest.approx(0.19 / 1000.0)
 
 
-def test_brightdata_flat_rate_and_404_unbilled(pricing_rules: dict) -> None:
-    ok_200 = calculate_attempt_cost(
-        provider="brightdata",
+def test_scraperapi_multipliers_404_billed_and_403_500_unbilled(
+    pricing_rules: dict,
+) -> None:
+    js_200 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="js_rendering",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+    )
+    assert js_200["billed"] is True
+    assert js_200["credits_charged"] == 10.0
+    assert js_200["cost_usd"] == pytest.approx(10.0 * 0.49 / 1000.0)
+
+    premium_js_200 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="premium_proxy_with_js",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+    )
+    assert premium_js_200["billed"] is True
+    assert premium_js_200["credits_charged"] == 25.0
+    assert premium_js_200["cost_usd"] == pytest.approx(25.0 * 0.49 / 1000.0)
+
+    stealth_no_js_200 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="stealth_proxy_no_js",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+    )
+    assert stealth_no_js_200["billed"] is True
+    assert stealth_no_js_200["credits_charged"] == 30.0
+    assert stealth_no_js_200["cost_usd"] == pytest.approx(30.0 * 0.49 / 1000.0)
+
+    stealth_js_200 = calculate_attempt_cost(
+        provider="scraperapi",
         mode="stealth_proxy_with_js",
         http_status=200,
         clean=True,
         pricing_rules=pricing_rules,
     )
-    assert ok_200["billed"] is True
-    assert ok_200["cost_usd"] == pytest.approx(0.0015)
+    assert stealth_js_200["billed"] is True
+    assert stealth_js_200["credits_charged"] == 75.0
+    assert stealth_js_200["cost_usd"] == pytest.approx(75.0 * 0.49 / 1000.0)
 
-    not_found = calculate_attempt_cost(
-        provider="brightdata",
-        mode="stealth_proxy_with_js",
+    not_found_404 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="plain_http",
         http_status=404,
         clean=False,
         pricing_rules=pricing_rules,
     )
-    assert not_found["billed"] is False
-    assert not_found["cost_usd"] == 0.0
+    assert not_found_404["billed"] is True
+    assert not_found_404["credits_charged"] == 1.0
+    assert not_found_404["cost_usd"] == pytest.approx(0.49 / 1000.0)
+
+    gone_410 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="plain_http",
+        http_status=410,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert gone_410["billed"] is False
+    assert gone_410["credits_charged"] == 0.0
+    assert gone_410["cost_usd"] == 0.0
+
+    blocked_403 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="premium_proxy_with_js",
+        http_status=403,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert blocked_403["billed"] is False
+    assert blocked_403["credits_charged"] == 0.0
+    assert blocked_403["cost_usd"] == 0.0
+
+    server_err_500 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="premium_proxy_with_js",
+        http_status=500,
+        clean=False,
+        pricing_rules=pricing_rules,
+    )
+    assert server_err_500["billed"] is False
+    assert server_err_500["credits_charged"] == 0.0
+    assert server_err_500["cost_usd"] == 0.0
 
 
 def test_zyte_tiered_browser_and_http_rates(pricing_rules: dict) -> None:
@@ -153,6 +357,39 @@ def test_zyte_tiered_browser_and_http_rates(pricing_rules: dict) -> None:
     assert tier4_blocked_403["billed"] is False
     assert tier4_blocked_403["cost_usd"] == 0.0
 
+    tier1_not_found_404 = calculate_attempt_cost(
+        provider="zyte",
+        mode="plain_http",
+        http_status=404,
+        clean=False,
+        pricing_rules=pricing_rules,
+        tier="tier_1_static",
+    )
+    assert tier1_not_found_404["billed"] is True
+    assert tier1_not_found_404["cost_usd"] == pytest.approx(0.13 / 1000.0)
+
+    unbilled_500 = calculate_attempt_cost(
+        provider="zyte",
+        mode="plain_http",
+        http_status=500,
+        clean=False,
+        pricing_rules=pricing_rules,
+        tier="tier_1_static",
+    )
+    assert unbilled_500["billed"] is False
+    assert unbilled_500["cost_usd"] == 0.0
+
+    unbilled_timeout = calculate_attempt_cost(
+        provider="zyte",
+        mode="plain_http",
+        http_status=None,
+        clean=False,
+        pricing_rules=pricing_rules,
+        tier="tier_1_static",
+    )
+    assert unbilled_timeout["billed"] is False
+    assert unbilled_timeout["cost_usd"] == 0.0
+
 
 def test_apify_direct_usage_total_usd(pricing_rules: dict) -> None:
     apify_cost = calculate_attempt_cost(
@@ -166,6 +403,54 @@ def test_apify_direct_usage_total_usd(pricing_rules: dict) -> None:
     assert apify_cost["billed"] is True
     assert apify_cost["credits_charged"] is None
     assert apify_cost["cost_usd"] == pytest.approx(0.0064)
+
+    apify_410 = calculate_attempt_cost(
+        provider="apify",
+        mode="stealth_proxy_with_js",
+        http_status=410,
+        clean=False,
+        pricing_rules=pricing_rules,
+        direct_cost_usd=0.0042,
+    )
+    assert apify_410["billed"] is True
+    assert apify_410["credits_charged"] is None
+    assert apify_410["cost_usd"] == pytest.approx(0.0042)
+
+    apify_timeout = calculate_attempt_cost(
+        provider="apify",
+        mode="stealth_proxy_with_js",
+        http_status=None,
+        clean=False,
+        pricing_rules=pricing_rules,
+        direct_cost_usd=0.0031,
+    )
+    assert apify_timeout["billed"] is True
+    assert apify_timeout["credits_charged"] is None
+    assert apify_timeout["cost_usd"] == pytest.approx(0.0031)
+
+    apify_plain_fallback = calculate_attempt_cost(
+        provider="apify",
+        mode="plain_http",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+        direct_cost_usd=None,
+    )
+    assert apify_plain_fallback["billed"] is True
+    assert apify_plain_fallback["credits_charged"] is None
+    assert apify_plain_fallback["cost_usd"] == pytest.approx(0.20 / 1000.0)
+
+    apify_js_fallback = calculate_attempt_cost(
+        provider="apify",
+        mode="js_rendering",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+        direct_cost_usd=None,
+    )
+    assert apify_js_fallback["billed"] is True
+    assert apify_js_fallback["credits_charged"] is None
+    assert apify_js_fallback["cost_usd"] == pytest.approx(0.50 / 1000.0)
 
 
 def test_aggregate_provider_metrics_and_zero_clean_handling() -> None:
