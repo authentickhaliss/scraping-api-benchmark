@@ -134,6 +134,7 @@ Raw HTML or scraped text is **never** written to `results/results.json`. Only pe
       ],
       "billed": true,
       "credits_charged": 5.0,
+      "reported_credits": null,
       "cost_usd": 0.019,
       "error": null
     }

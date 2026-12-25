@@ -14,6 +14,7 @@ import urllib.parse
 import httpx
 
 DEFAULT_TIMEOUT_SECONDS = 45.0
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 _QUERY_SECRET_RE = re.compile(
     r"((?:api_key|apikey|api_token|token|key|password|secret|authorization)=)[^&\s\"']+",
@@ -76,6 +77,31 @@ def sanitize_error_message(message: str, secrets: Iterable[str | None] = ()) -> 
     cleaned = _BEARER_RE.sub(r"\1[REDACTED]", cleaned)
     cleaned = _BASIC_RE.sub(r"\1[REDACTED]", cleaned)
     return cleaned
+
+
+def format_http_error(
+    prefix: str,
+    body_text: str | None,
+    secrets: Iterable[str | None] = (),
+    max_chars: int = 140,
+) -> str:
+    """Format a non-200 error label with a single-line sanitized snippet (no full HTML)."""
+    if not body_text:
+        return prefix
+    candidate = body_text
+    lower = candidate.lower()
+    if "<html" in lower or "<!doctype" in lower or "<body" in lower or "<title" in lower:
+        stripped_tags = _HTML_TAG_RE.sub(" ", candidate)
+        if stripped_tags.strip():
+            candidate = stripped_tags
+    single_line = " ".join(candidate.split())
+    if not single_line:
+        return prefix
+    redacted = sanitize_error_message(single_line, secrets)
+    snippet = redacted[:max_chars].rstrip()
+    if not snippet:
+        return prefix
+    return f"{prefix}: {snippet}"
 
 
 class BaseAdapter(ABC):

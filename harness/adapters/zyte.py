@@ -8,7 +8,10 @@ import time
 
 import httpx
 
-from harness.adapters.base import AdapterResult, BaseAdapter, DEFAULT_TIMEOUT_SECONDS
+from harness.adapters.base import AdapterResult, BaseAdapter, format_http_error
+
+# Zyte browserHtml rendering + anti-bot solving on Tiers 2-4 regularly exceeds 45s.
+ZYTE_TIMEOUT_SECONDS = 150.0
 
 
 class ZyteAdapter(BaseAdapter):
@@ -39,7 +42,7 @@ class ZyteAdapter(BaseAdapter):
                 self.endpoint,
                 json=payload,
                 auth=(api_key, ""),
-                timeout=DEFAULT_TIMEOUT_SECONDS,
+                timeout=ZYTE_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
 
@@ -53,7 +56,7 @@ class ZyteAdapter(BaseAdapter):
                     content_bytes=0,
                     raw_body="",
                     mode_used=mode_used,
-                    error=f"zyte_http_{resp.status_code}",
+                    error=format_http_error(f"zyte_http_{resp.status_code}", resp.text, (api_key,)),
                 )
 
             data = resp.json()

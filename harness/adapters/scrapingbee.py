@@ -10,9 +10,12 @@ import httpx
 from harness.adapters.base import (
     AdapterResult,
     BaseAdapter,
-    DEFAULT_TIMEOUT_SECONDS,
+    format_http_error,
     parse_credit_header,
 )
+
+# ScrapingBee server timeout is 140s; set client timeout to 150s to avoid premature disconnects.
+SCRAPINGBEE_TIMEOUT_SECONDS = 150.0
 
 
 class ScrapingBeeAdapter(BaseAdapter):
@@ -60,19 +63,26 @@ class ScrapingBeeAdapter(BaseAdapter):
                 self.endpoint,
                 params=params,
                 headers=headers,
-                timeout=DEFAULT_TIMEOUT_SECONDS,
+                timeout=SCRAPINGBEE_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
 
             spb_initial = resp.headers.get("Spb-initial-status-code", "").strip()
             if resp.status_code == 200 and spb_initial.isdigit():
-                target_status = int(spb_initial)
+                initial_code = int(spb_initial)
+                # ScrapingBee follows 3xx redirects automatically; keep 200 when initial hop was 3xx.
+                target_status = 200 if 300 <= initial_code < 400 else initial_code
             else:
                 target_status = resp.status_code
 
             raw_body = resp.text if resp.status_code == 200 else ""
             content_bytes = len(resp.content) if resp.status_code == 200 else 0
             reported_credits = parse_credit_header(resp.headers.get("Spb-cost"))
+            err_msg = (
+                None
+                if resp.status_code == 200
+                else format_http_error(f"scrapingbee_http_{resp.status_code}", resp.text, (api_key,))
+            )
 
             return AdapterResult(
                 provider=self.name,
@@ -83,7 +93,7 @@ class ScrapingBeeAdapter(BaseAdapter):
                 content_bytes=content_bytes,
                 raw_body=raw_body,
                 mode_used=mode_used,
-                error=None if resp.status_code == 200 else f"scrapingbee_http_{resp.status_code}",
+                error=err_msg,
                 reported_credits=reported_credits,
             )
         except Exception as exc:

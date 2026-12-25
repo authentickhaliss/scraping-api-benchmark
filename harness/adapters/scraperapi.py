@@ -7,7 +7,12 @@ import time
 
 import httpx
 
-from harness.adapters.base import AdapterResult, BaseAdapter, parse_credit_header
+from harness.adapters.base import (
+    AdapterResult,
+    BaseAdapter,
+    format_http_error,
+    parse_credit_header,
+)
 
 # ScraperAPI retries internally for up to 70s and bills client-cancelled requests
 # closed before 70s, so use a 75s client timeout.
@@ -80,7 +85,11 @@ class ScraperAPIAdapter(BaseAdapter):
                 content_bytes=content_bytes,
                 raw_body=raw_body,
                 mode_used=mode_used,
-                error=None if resp.status_code == 200 else f"scraperapi_http_{resp.status_code}",
+                error=(
+                    None
+                    if resp.status_code == 200
+                    else format_http_error(f"scraperapi_http_{resp.status_code}", resp.text, (api_key,))
+                ),
                 reported_credits=reported_credits,
             )
         except Exception as exc:

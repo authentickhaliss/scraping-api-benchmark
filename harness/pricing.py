@@ -78,6 +78,14 @@ def calculate_attempt_cost(
             "cost_usd": round(float(direct_cost_usd), 8) if billed else 0.0,
         }
 
+    # Pre-start Apify API rejections (401/402/429) do not launch an Actor run and bill $0.
+    if provider == "apify" and http_status in (401, 402, 429):
+        return {
+            "billed": False,
+            "credits_charged": None,
+            "cost_usd": 0.0,
+        }
+
     entry_plan = provider_cfg.get("entry_paid_plan", {})
 
     pricing_model = provider_cfg.get("pricing_model", "")

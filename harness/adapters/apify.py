@@ -7,11 +7,17 @@ import time
 
 import httpx
 
-from harness.adapters.base import AdapterResult, BaseAdapter, DEFAULT_TIMEOUT_SECONDS
+from harness.adapters.base import (
+    AdapterResult,
+    BaseAdapter,
+    DEFAULT_TIMEOUT_SECONDS,
+    format_http_error,
+)
 
 # Apify allows waitForFinish up to 60s; keep httpx read timeout >= 75s so the client
 # does not disconnect before Apify's synchronous wait window completes.
 APIFY_WAIT_TIMEOUT_SECONDS = 75.0
+APIFY_ABORT_TIMEOUT_SECONDS = 10.0
 
 
 class ApifyAdapter(BaseAdapter):
@@ -80,7 +86,11 @@ class ApifyAdapter(BaseAdapter):
                     content_bytes=0,
                     raw_body="",
                     mode_used=mode_used,
-                    error=f"apify_http_{run_resp.status_code}",
+                    error=format_http_error(
+                        f"apify_http_{run_resp.status_code}",
+                        run_resp.text,
+                        (api_token,),
+                    ),
                 )
 
             run_data = (run_resp.json().get("data") or {})
@@ -110,13 +120,28 @@ class ApifyAdapter(BaseAdapter):
                         raw_body="",
                         mode_used=mode_used,
                         direct_cost_usd=direct_cost_usd,
-                        error=f"apify_poll_http_{poll_resp.status_code}",
+                        error=format_http_error(
+                            f"apify_poll_http_{poll_resp.status_code}",
+                            poll_resp.text,
+                            (api_token,),
+                        ),
                     )
                 run_data = (poll_resp.json().get("data") or {})
                 if run_data.get("usageTotalUsd") is not None:
                     direct_cost_usd = float(run_data["usageTotalUsd"])
                 run_status = run_data.get("status")
                 dataset_id = run_data.get("defaultDatasetId") or dataset_id
+
+            if run_status in ("RUNNING", "READY") and run_id:
+                abort_url = f"{self.actor_runs_base}/{run_id}/abort"
+                try:
+                    await client.post(
+                        abort_url,
+                        headers={"Authorization": f"Bearer {api_token}"},
+                        timeout=APIFY_ABORT_TIMEOUT_SECONDS,
+                    )
+                except Exception:
+                    pass
 
             if run_status != "SUCCEEDED" or not dataset_id:
                 elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -153,7 +178,11 @@ class ApifyAdapter(BaseAdapter):
                     raw_body="",
                     mode_used=mode_used,
                     direct_cost_usd=direct_cost_usd,
-                    error=f"apify_dataset_http_{items_resp.status_code}",
+                    error=format_http_error(
+                        f"apify_dataset_http_{items_resp.status_code}",
+                        items_resp.text,
+                        (api_token,),
+                    ),
                 )
 
             items = items_resp.json()

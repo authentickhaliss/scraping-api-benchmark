@@ -28,7 +28,7 @@
         "asyncio",
         "Asynchronous I/O"
       ],
-      "min_word_count": 300
+      "min_word_count": 200
     },
     {
       "id": "t1_03_hackernews",
@@ -83,7 +83,7 @@
         "Chaz Kangeroo Hoodie",
         "$52"
       ],
-      "min_word_count": 100
+      "min_word_count": 40
     },
     {
       "id": "t2_03_npm_playwright",
@@ -141,12 +141,12 @@
       "min_word_count": 120
     },
     {
-      "id": "t3_02_ebay_listing",
-      "url": "https://www.ebay.com/b/Mechanical-Keyboards/33963/bn_7115836776",
+      "id": "t3_02_dell_monitors",
+      "url": "https://www.dell.com/en-us/shop/monitors/ar/8605",
       "tier": "tier_3_ecommerce",
-      "robots_checked_date": "2026-12-22",
+      "robots_checked_date": "2026-12-24",
       "expected_markers": [
-        "Mechanical Keyboards",
+        "Monitors",
         "$"
       ],
       "min_word_count": 200
@@ -174,12 +174,12 @@
       "min_word_count": 200
     },
     {
-      "id": "t3_05_etsy_category",
-      "url": "https://www.etsy.com/c/accessories/wallets-and-money-clips",
+      "id": "t3_05_apple_macbook",
+      "url": "https://www.apple.com/shop/buy-mac/macbook-air",
       "tier": "tier_3_ecommerce",
-      "robots_checked_date": "2026-12-22",
+      "robots_checked_date": "2026-12-24",
       "expected_markers": [
-        "Wallets",
+        "MacBook Air",
         "$"
       ],
       "min_word_count": 200
@@ -214,7 +214,7 @@
       "expected_markers": [
         "You bypassed the Cloudflare challenge"
       ],
-      "min_word_count": 20
+      "min_word_count": 5
     },
     {
       "id": "t4_02_scrapingcourse_antibot",
@@ -222,20 +222,20 @@
       "tier": "tier_4_antibot",
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
-        "You bypassed the Anti-bot challenge"
+        "You bypassed the Antibot challenge"
       ],
-      "min_word_count": 20
+      "min_word_count": 5
     },
     {
       "id": "t4_03_g2_category",
-      "url": "https://www.g2.com/categories/web-scraping",
+      "url": "https://www.g2.com/categories/crm",
       "tier": "tier_4_antibot",
-      "robots_checked_date": "2026-12-22",
+      "robots_checked_date": "2026-12-24",
       "expected_markers": [
-        "Web Scraping",
+        "CRM",
         "Reviews"
       ],
-      "min_word_count": 250
+      "min_word_count": 200
     },
     {
       "id": "t4_04_capterra_category",

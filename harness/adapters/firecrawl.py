@@ -11,7 +11,7 @@ from harness.adapters.base import (
     AdapterResult,
     BaseAdapter,
     DEFAULT_TIMEOUT_SECONDS,
-    sanitize_error_message,
+    format_http_error,
 )
 
 
@@ -68,8 +68,9 @@ class FirecrawlAdapter(BaseAdapter):
                     content_bytes=0,
                     raw_body="",
                     mode_used=mode_used,
-                    error=sanitize_error_message(
+                    error=format_http_error(
                         f"firecrawl_http_{resp.status_code}",
+                        resp.text,
                         (api_key,),
                     ),
                 )
@@ -86,8 +87,9 @@ class FirecrawlAdapter(BaseAdapter):
                     content_bytes=0,
                     raw_body="",
                     mode_used=mode_used,
-                    error=sanitize_error_message(
-                        f"firecrawl_http_{resp.status_code}:{api_err}",
+                    error=format_http_error(
+                        f"firecrawl_http_{resp.status_code}",
+                        str(api_err),
                         (api_key,),
                     ),
                 )

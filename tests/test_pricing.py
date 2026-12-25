@@ -452,6 +452,19 @@ def test_apify_direct_usage_total_usd(pricing_rules: dict) -> None:
     assert apify_js_fallback["credits_charged"] is None
     assert apify_js_fallback["cost_usd"] == pytest.approx(0.50 / 1000.0)
 
+    for pre_start_code in (401, 402, 429):
+        pre_start_err = calculate_attempt_cost(
+            provider="apify",
+            mode="stealth_proxy_with_js",
+            http_status=pre_start_code,
+            clean=False,
+            pricing_rules=pricing_rules,
+            direct_cost_usd=None,
+        )
+        assert pre_start_err["billed"] is False
+        assert pre_start_err["credits_charged"] is None
+        assert pre_start_err["cost_usd"] == 0.0
+
 
 def test_aggregate_provider_metrics_and_zero_clean_handling() -> None:
     runs = [

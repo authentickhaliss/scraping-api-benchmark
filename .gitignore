@@ -4,9 +4,12 @@
 !.env.example
 *.key
 
-# Scraped artifacts & logs
+# Scraped artifacts, local scratch runs & logs
 raw_html/
 logs/
+results/*_raw_*.json
+results/smoke_test.json
+results/micro_check.json
 
 # Python & test caches
 __pycache__/

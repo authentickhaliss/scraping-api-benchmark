@@ -526,3 +526,170 @@ def test_apify_wait_60_and_single_fallback_poll(monkeypatch) -> None:
     assert result.http_status == 200
     assert result.error is None
     assert result.direct_cost_usd == pytest.approx(0.0048)
+
+
+def test_scrapingbee_3xx_redirect_zyte_150s_timeout_apify_abort_and_error_snippets(
+    monkeypatch,
+) -> None:
+    import asyncio
+    import json
+    from pathlib import Path
+
+    import httpx
+    import pytest
+
+    from harness.adapters.apify import APIFY_ABORT_TIMEOUT_SECONDS, ApifyAdapter
+    from harness.adapters.base import format_http_error
+    from harness.adapters.scrapingbee import SCRAPINGBEE_TIMEOUT_SECONDS, ScrapingBeeAdapter
+    from harness.adapters.zenrows import ZenRowsAdapter
+    from harness.adapters.zyte import ZYTE_TIMEOUT_SECONDS, ZyteAdapter
+    from harness.pricing import calculate_attempt_cost
+
+    assert SCRAPINGBEE_TIMEOUT_SECONDS == 150.0
+    assert ZYTE_TIMEOUT_SECONDS == 150.0
+    assert APIFY_ABORT_TIMEOUT_SECONDS == 10.0
+
+    pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
+    pricing_rules = json.loads(pricing_path.read_text(encoding="utf-8"))
+
+    # 1. ScrapingBee 301 initial hop + outer 200 stays 200 (clean & billed), while 404 stays 404.
+    monkeypatch.setenv("SCRAPINGBEE_API_KEY", "spb-secret-xyz")
+    spb_calls: list[httpx.Request] = []
+    spb_headers_queue = [
+        {"Spb-initial-status-code": "301", "Spb-cost": "25"},
+        {"Spb-initial-status-code": "404", "Spb-cost": "25"},
+    ]
+
+    def spb_redirect_handler(request: httpx.Request) -> httpx.Response:
+        idx = len(spb_calls)
+        spb_calls.append(request)
+        filler = " ".join(f"gpu{i}" for i in range(40))
+        return httpx.Response(
+            status_code=200,
+            headers=spb_headers_queue[idx],
+            text=f"<html><body><h1>Graphics Cards</h1><p>$499 {filler}</p></body></html>",
+        )
+
+    t3_entry = {
+        "id": "t3_redirect_mock",
+        "url": "https://example.org/gpus",
+        "tier": "tier_3_ecommerce",
+        "robots_checked_date": "2026-12-24",
+        "expected_markers": ["Graphics Cards", "$"],
+        "min_word_count": 20,
+    }
+
+    async def _run_spb() -> tuple:
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(spb_redirect_handler)
+        ) as client:
+            adapter = ScrapingBeeAdapter()
+            r_301 = await adapter.fetch(client, t3_entry)
+            r_404 = await adapter.fetch(client, t3_entry)
+            return r_301, r_404
+
+    res_301, res_404 = asyncio.run(_run_spb())
+    assert spb_calls[0].extensions.get("timeout", {}).get("read") == 150.0
+    assert res_301.http_status == 200
+    assert res_301.reported_credits == pytest.approx(25.0)
+    ev_301 = evaluate_response(res_301.raw_body, res_301.http_status, t3_entry)
+    assert ev_301["clean"] is True
+    cost_301 = calculate_attempt_cost(
+        provider="scrapingbee",
+        mode=res_301.mode_used,
+        http_status=res_301.http_status,
+        clean=ev_301["clean"],
+        pricing_rules=pricing_rules,
+    )
+    assert cost_301["billed"] is True
+    assert cost_301["credits_charged"] == pytest.approx(25.0)
+    assert res_404.http_status == 404
+
+    # 2. Zyte 150s timeout verification.
+    monkeypatch.setenv("ZYTE_API_KEY", "zyte-secret-xyz")
+    zyte_calls: list[httpx.Request] = []
+
+    def zyte_handler(request: httpx.Request) -> httpx.Response:
+        zyte_calls.append(request)
+        return httpx.Response(
+            status_code=200,
+            json={"statusCode": 200, "browserHtml": "<html><body><h1>Graphics Cards $1</h1></body></html>"},
+        )
+
+    async def _run_zyte() -> object:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(zyte_handler)) as client:
+            return await ZyteAdapter().fetch(client, t3_entry)
+
+    zyte_res = asyncio.run(_run_zyte())
+    assert zyte_res.http_status == 200
+    assert zyte_calls[0].extensions.get("timeout", {}).get("read") == 150.0
+
+    # 3. Apify sends best-effort POST /v2/actor-runs/{run_id}/abort when still RUNNING after poll.
+    monkeypatch.setenv("APIFY_API_TOKEN", "apify-secret-xyz")
+    apify_calls: list[httpx.Request] = []
+
+    def apify_still_running_handler(request: httpx.Request) -> httpx.Response:
+        apify_calls.append(request)
+        if request.method == "POST" and "/acts/" in str(request.url):
+            return httpx.Response(
+                status_code=201,
+                json={"data": {"id": "run_zombie_1", "status": "RUNNING", "usageTotalUsd": 0.002}},
+            )
+        if request.method == "GET" and "/v2/actor-runs/run_zombie_1" in str(request.url):
+            return httpx.Response(
+                status_code=200,
+                json={"data": {"id": "run_zombie_1", "status": "RUNNING", "usageTotalUsd": 0.0075}},
+            )
+        if request.method == "POST" and str(request.url).endswith("/v2/actor-runs/run_zombie_1/abort"):
+            return httpx.Response(status_code=200, json={"data": {"status": "ABORTING"}})
+        raise AssertionError(f"Unexpected request: {request.method} {request.url}")
+
+    async def _run_apify_zombie() -> object:
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(apify_still_running_handler)
+        ) as client:
+            return await ApifyAdapter().fetch(client, t3_entry)
+
+    zombie_res = asyncio.run(_run_apify_zombie())
+    assert len(apify_calls) == 3
+    abort_req = apify_calls[2]
+    assert abort_req.method == "POST"
+    assert str(abort_req.url) == "https://api.apify.com/v2/actor-runs/run_zombie_1/abort"
+    assert abort_req.headers.get("Authorization") == "Bearer apify-secret-xyz"
+    assert abort_req.extensions.get("timeout", {}).get("read") == 10.0
+    assert zombie_res.http_status is None
+    assert zombie_res.error == "apify_run_status:RUNNING"
+    assert zombie_res.direct_cost_usd == pytest.approx(0.0075)
+
+    # 4. Non-200 error snippet redaction, HTML stripping, single-line & 140-char cap.
+    monkeypatch.setenv("ZENROWS_API_KEY", "zr-top-secret-key")
+
+    def zr_400_handler(request: httpx.Request) -> httpx.Response:
+        noisy_body = (
+            '{"code":"RESP001","detail":"Domain blocked for key zr-top-secret-key\\n'
+            + ("x" * 200)
+            + '"}'
+        )
+        return httpx.Response(status_code=400, text=noisy_body)
+
+    async def _run_zr_400() -> object:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(zr_400_handler)) as client:
+            return await ZenRowsAdapter().fetch(client, t3_entry)
+
+    zr_err_res = asyncio.run(_run_zr_400())
+    assert zr_err_res.http_status == 400
+    assert zr_err_res.error is not None
+    assert zr_err_res.error.startswith("zenrows_http_400: ")
+    assert "zr-top-secret-key" not in zr_err_res.error
+    assert "[REDACTED]" in zr_err_res.error
+    assert "\n" not in zr_err_res.error
+    snippet_part = zr_err_res.error.split("zenrows_http_400: ", 1)[1]
+    assert len(snippet_part) <= 140
+
+    html_err = format_http_error(
+        "zyte_http_502",
+        "<!DOCTYPE html><html><head><title>502 Bad Gateway</title></head><body><h1>Bad Gateway</h1></body></html>",
+        ("secret",),
+    )
+    assert html_err == "zyte_http_502: 502 Bad Gateway Bad Gateway"
+    assert "<html" not in html_err
