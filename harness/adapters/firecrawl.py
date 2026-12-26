@@ -12,6 +12,7 @@ from harness.adapters.base import (
     BaseAdapter,
     DEFAULT_TIMEOUT_SECONDS,
     format_http_error,
+    request_with_connect_retry,
 )
 
 
@@ -50,7 +51,9 @@ class FirecrawlAdapter(BaseAdapter):
 
         start = time.perf_counter()
         try:
-            resp = await client.post(
+            resp = await request_with_connect_retry(
+                client,
+                "POST",
                 self.endpoint,
                 json=payload,
                 headers=headers,

@@ -12,6 +12,7 @@ from harness.adapters.base import (
     BaseAdapter,
     format_http_error,
     parse_credit_header,
+    request_with_connect_retry,
 )
 
 # ZenRows docs recommend >=180s client timeout to avoid HTTP 499 (CTX0001) disconnects.
@@ -54,7 +55,9 @@ class ZenRowsAdapter(BaseAdapter):
 
         start = time.perf_counter()
         try:
-            resp = await client.get(
+            resp = await request_with_connect_retry(
+                client,
+                "GET",
                 self.endpoint,
                 params=params,
                 timeout=ZENROWS_TIMEOUT_SECONDS,

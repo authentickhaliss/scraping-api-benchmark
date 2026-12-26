@@ -277,24 +277,24 @@ def test_firecrawl_v2_inner_403_status_layer_and_410_unbilled(monkeypatch) -> No
     assert cost_410["cost_usd"] == 0.0
 
 
-def test_scrapingbee_bearer_header_and_zenrows_timeout(monkeypatch) -> None:
+def test_scrapedo_params_and_zenrows_timeout(monkeypatch) -> None:
     import asyncio
     import json
     from pathlib import Path
 
     import httpx
 
-    from harness.adapters.scrapingbee import ScrapingBeeAdapter
+    from harness.adapters.scrapedo import SCRAPEDO_TIMEOUT_SECONDS, ScrapeDoAdapter
     from harness.adapters.zenrows import ZENROWS_TIMEOUT_SECONDS, ZenRowsAdapter
 
-    monkeypatch.setenv("SCRAPINGBEE_API_KEY", "spb-test-secret")
+    monkeypatch.setenv("SCRAPEDO_API_KEY", "sd-test-secret")
     monkeypatch.setenv("ZENROWS_API_KEY", "zr-test-secret")
 
-    spb_requests: list[httpx.Request] = []
+    sd_requests: list[httpx.Request] = []
     zr_requests: list[httpx.Request] = []
 
-    def spb_handler(request: httpx.Request) -> httpx.Response:
-        spb_requests.append(request)
+    def sd_handler(request: httpx.Request) -> httpx.Response:
+        sd_requests.append(request)
         return httpx.Response(status_code=200, text="<html><body>ok</body></html>")
 
     def zr_handler(request: httpx.Request) -> httpx.Response:
@@ -311,20 +311,21 @@ def test_scrapingbee_bearer_header_and_zenrows_timeout(monkeypatch) -> None:
     }
 
     async def _run() -> None:
-        async with httpx.AsyncClient(transport=httpx.MockTransport(spb_handler)) as spb_client:
-            await ScrapingBeeAdapter().fetch(spb_client, tier3_entry)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(sd_handler)) as sd_client:
+            await ScrapeDoAdapter().fetch(sd_client, tier3_entry)
         async with httpx.AsyncClient(transport=httpx.MockTransport(zr_handler)) as zr_client:
             await ZenRowsAdapter().fetch(zr_client, tier3_entry)
 
     asyncio.run(_run())
 
-    assert len(spb_requests) == 1
-    req = spb_requests[0]
-    assert str(req.url).startswith("https://app.scrapingbee.com/api/v1")
-    assert req.headers.get("Authorization") == "Bearer spb-test-secret"
-    assert "api_key" not in req.url.params
-    assert req.url.params.get("render_js") == "true"
-    assert req.url.params.get("premium_proxy") == "true"
+    assert SCRAPEDO_TIMEOUT_SECONDS == 150.0
+    assert len(sd_requests) == 1
+    req = sd_requests[0]
+    assert str(req.url).startswith("https://api.scrape.do/")
+    assert req.url.params.get("token") == "sd-test-secret"
+    assert req.url.params.get("render") == "true"
+    assert req.url.params.get("super") == "true"
+    assert req.extensions.get("timeout", {}).get("read") == 150.0
 
     assert ZENROWS_TIMEOUT_SECONDS == 180.0
     assert len(zr_requests) == 1
@@ -333,7 +334,7 @@ def test_scrapingbee_bearer_header_and_zenrows_timeout(monkeypatch) -> None:
 
     pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
     pricing_rules = json.loads(pricing_path.read_text(encoding="utf-8"))
-    assert pricing_rules["last_updated_utc"] == "2026-12-24T00:00:00Z"
+    assert pricing_rules["last_updated_utc"] == "2026-12-26T00:00:00Z"
     assert len(pricing_rules["providers"]) == 6
     assert all(
         cfg["verified_by_human"] is True
@@ -351,7 +352,7 @@ def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> No
 
     from harness.adapters.base import parse_credit_header
     from harness.adapters.scraperapi import SCRAPERAPI_TIMEOUT_SECONDS, ScraperAPIAdapter
-    from harness.adapters.scrapingbee import ScrapingBeeAdapter
+    from harness.adapters.scrapedo import ScrapeDoAdapter
     from harness.adapters.zenrows import ZenRowsAdapter
     from harness.pricing import calculate_attempt_cost
     from harness.run import build_run_record
@@ -366,7 +367,7 @@ def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> No
 
     monkeypatch.setenv("SCRAPERAPI_API_KEY", "sa-test-secret")
     monkeypatch.setenv("ZENROWS_API_KEY", "zr-test-secret")
-    monkeypatch.setenv("SCRAPINGBEE_API_KEY", "spb-test-secret")
+    monkeypatch.setenv("SCRAPEDO_API_KEY", "sd-test-secret")
 
     sa_requests: list[httpx.Request] = []
 
@@ -385,10 +386,10 @@ def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> No
             text="<html><body>ok</body></html>",
         )
 
-    def spb_handler(request: httpx.Request) -> httpx.Response:
+    def sd_handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
             status_code=200,
-            headers={"Spb-cost": "75"},
+            headers={"Scrape.do-Request-Cost": "25"},
             text="<html><body>ok</body></html>",
         )
 
@@ -406,11 +407,11 @@ def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> No
             sa_res = await ScraperAPIAdapter().fetch(c1, tier4_entry)
         async with httpx.AsyncClient(transport=httpx.MockTransport(zr_handler)) as c2:
             zr_res = await ZenRowsAdapter().fetch(c2, tier4_entry)
-        async with httpx.AsyncClient(transport=httpx.MockTransport(spb_handler)) as c3:
-            spb_res = await ScrapingBeeAdapter().fetch(c3, tier4_entry)
-        return sa_res, zr_res, spb_res
+        async with httpx.AsyncClient(transport=httpx.MockTransport(sd_handler)) as c3:
+            sd_res = await ScrapeDoAdapter().fetch(c3, tier4_entry)
+        return sa_res, zr_res, sd_res
 
-    sa_res, zr_res, spb_res = asyncio.run(_run())
+    sa_res, zr_res, sd_res = asyncio.run(_run())
 
     assert len(sa_requests) == 1
     sa_req = sa_requests[0]
@@ -421,7 +422,8 @@ def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> No
     assert sa_res.mode_used == "premium_proxy_with_js"
     assert sa_res.reported_credits == pytest.approx(25.0)
     assert zr_res.reported_credits == pytest.approx(25.0)
-    assert spb_res.reported_credits == pytest.approx(75.0)
+    assert sd_res.mode_used == "premium_proxy_with_js"
+    assert sd_res.reported_credits == pytest.approx(25.0)
 
     pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
     pricing_rules = json.loads(pricing_path.read_text(encoding="utf-8"))
@@ -528,7 +530,7 @@ def test_apify_wait_60_and_single_fallback_poll(monkeypatch) -> None:
     assert result.direct_cost_usd == pytest.approx(0.0048)
 
 
-def test_scrapingbee_3xx_redirect_zyte_150s_timeout_apify_abort_and_error_snippets(
+def test_scrapedo_zyte_150s_timeout_apify_abort_and_error_snippets(
     monkeypatch,
 ) -> None:
     import asyncio
@@ -540,38 +542,38 @@ def test_scrapingbee_3xx_redirect_zyte_150s_timeout_apify_abort_and_error_snippe
 
     from harness.adapters.apify import APIFY_ABORT_TIMEOUT_SECONDS, ApifyAdapter
     from harness.adapters.base import format_http_error
-    from harness.adapters.scrapingbee import SCRAPINGBEE_TIMEOUT_SECONDS, ScrapingBeeAdapter
+    from harness.adapters.scrapedo import SCRAPEDO_TIMEOUT_SECONDS, ScrapeDoAdapter
     from harness.adapters.zenrows import ZenRowsAdapter
     from harness.adapters.zyte import ZYTE_TIMEOUT_SECONDS, ZyteAdapter
     from harness.pricing import calculate_attempt_cost
 
-    assert SCRAPINGBEE_TIMEOUT_SECONDS == 150.0
+    assert SCRAPEDO_TIMEOUT_SECONDS == 150.0
     assert ZYTE_TIMEOUT_SECONDS == 150.0
     assert APIFY_ABORT_TIMEOUT_SECONDS == 10.0
 
     pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
     pricing_rules = json.loads(pricing_path.read_text(encoding="utf-8"))
 
-    # 1. ScrapingBee 301 initial hop + outer 200 stays 200 (clean & billed), while 404 stays 404.
-    monkeypatch.setenv("SCRAPINGBEE_API_KEY", "spb-secret-xyz")
-    spb_calls: list[httpx.Request] = []
-    spb_headers_queue = [
-        {"Spb-initial-status-code": "301", "Spb-cost": "25"},
-        {"Spb-initial-status-code": "404", "Spb-cost": "25"},
-    ]
+    # 1. Scrape.do 200 clean & 404 billed with Scrape.do-Request-Cost header.
+    monkeypatch.setenv("SCRAPEDO_API_KEY", "sd-secret-xyz")
+    sd_calls: list[httpx.Request] = []
+    sd_statuses = [200, 404]
 
-    def spb_redirect_handler(request: httpx.Request) -> httpx.Response:
-        idx = len(spb_calls)
-        spb_calls.append(request)
+    def sd_handler(request: httpx.Request) -> httpx.Response:
+        idx = len(sd_calls)
+        sd_calls.append(request)
+        status_code = sd_statuses[idx]
         filler = " ".join(f"gpu{i}" for i in range(40))
         return httpx.Response(
-            status_code=200,
-            headers=spb_headers_queue[idx],
-            text=f"<html><body><h1>Graphics Cards</h1><p>$499 {filler}</p></body></html>",
+            status_code=status_code,
+            headers={"Scrape.do-Request-Cost": "25"},
+            text=f"<html><body><h1>Graphics Cards</h1><p>$499 {filler}</p></body></html>"
+            if status_code == 200
+            else "Not Found",
         )
 
     t3_entry = {
-        "id": "t3_redirect_mock",
+        "id": "t3_scrapedo_mock",
         "url": "https://example.org/gpus",
         "tier": "tier_3_ecommerce",
         "robots_checked_date": "2026-12-24",
@@ -579,31 +581,32 @@ def test_scrapingbee_3xx_redirect_zyte_150s_timeout_apify_abort_and_error_snippe
         "min_word_count": 20,
     }
 
-    async def _run_spb() -> tuple:
+    async def _run_sd() -> tuple:
         async with httpx.AsyncClient(
-            transport=httpx.MockTransport(spb_redirect_handler)
+            transport=httpx.MockTransport(sd_handler)
         ) as client:
-            adapter = ScrapingBeeAdapter()
-            r_301 = await adapter.fetch(client, t3_entry)
+            adapter = ScrapeDoAdapter()
+            r_200 = await adapter.fetch(client, t3_entry)
             r_404 = await adapter.fetch(client, t3_entry)
-            return r_301, r_404
+            return r_200, r_404
 
-    res_301, res_404 = asyncio.run(_run_spb())
-    assert spb_calls[0].extensions.get("timeout", {}).get("read") == 150.0
-    assert res_301.http_status == 200
-    assert res_301.reported_credits == pytest.approx(25.0)
-    ev_301 = evaluate_response(res_301.raw_body, res_301.http_status, t3_entry)
-    assert ev_301["clean"] is True
-    cost_301 = calculate_attempt_cost(
-        provider="scrapingbee",
-        mode=res_301.mode_used,
-        http_status=res_301.http_status,
-        clean=ev_301["clean"],
+    res_200, res_404 = asyncio.run(_run_sd())
+    assert sd_calls[0].extensions.get("timeout", {}).get("read") == 150.0
+    assert res_200.http_status == 200
+    assert res_200.reported_credits == pytest.approx(25.0)
+    ev_200 = evaluate_response(res_200.raw_body, res_200.http_status, t3_entry)
+    assert ev_200["clean"] is True
+    cost_200 = calculate_attempt_cost(
+        provider="scrapedo",
+        mode=res_200.mode_used,
+        http_status=res_200.http_status,
+        clean=ev_200["clean"],
         pricing_rules=pricing_rules,
     )
-    assert cost_301["billed"] is True
-    assert cost_301["credits_charged"] == pytest.approx(25.0)
+    assert cost_200["billed"] is True
+    assert cost_200["credits_charged"] == pytest.approx(25.0)
     assert res_404.http_status == 404
+    assert res_404.error == "scrapedo_http_404: Not Found"
 
     # 2. Zyte 150s timeout verification.
     monkeypatch.setenv("ZYTE_API_KEY", "zyte-secret-xyz")
@@ -693,3 +696,101 @@ def test_scrapingbee_3xx_redirect_zyte_150s_timeout_apify_abort_and_error_snippe
     )
     assert html_err == "zyte_http_502: 502 Bad Gateway Bad Gateway"
     assert "<html" not in html_err
+
+
+def test_local_connect_error_retry_and_no_retry_on_timeout_or_http_error(
+    monkeypatch,
+) -> None:
+    import asyncio
+
+    import httpx
+
+    from harness.adapters import base as base_mod
+    from harness.adapters.scrapedo import ScrapeDoAdapter
+
+    monkeypatch.setattr(base_mod, "CONNECT_RETRY_DELAYS", (0.0, 0.0))
+    monkeypatch.setenv("SCRAPEDO_API_KEY", "sd-retry-secret")
+
+    t1_entry = {
+        "id": "t1_retry_mock",
+        "url": "https://example.org/static",
+        "tier": "tier_1_static",
+        "robots_checked_date": "2026-12-26",
+        "expected_markers": ["ok"],
+        "min_word_count": 1,
+    }
+
+    # 1. Transient ConnectError (2 failures -> succeeds on 3rd attempt).
+    transient_attempts = 0
+
+    def transient_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal transient_attempts
+        transient_attempts += 1
+        if transient_attempts <= 2:
+            raise httpx.ConnectError("[Errno 11001] getaddrinfo failed", request=request)
+        return httpx.Response(
+            status_code=200,
+            headers={"Scrape.do-Request-Cost": "1"},
+            text="<html><body>ok</body></html>",
+        )
+
+    # 2. Persistent ConnectError stops after 3 attempts (1 initial + 2 retries) and redacts secret.
+    persistent_attempts = 0
+
+    def persistent_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal persistent_attempts
+        persistent_attempts += 1
+        raise httpx.ConnectError(
+            "DNS failure for https://api.scrape.do/?token=sd-retry-secret",
+            request=request,
+        )
+
+    # 3. ReadTimeout is never retried (strictly 1 attempt).
+    timeout_attempts = 0
+
+    def timeout_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal timeout_attempts
+        timeout_attempts += 1
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    # 4. Upstream HTTP 500 is never retried (strictly 1 attempt).
+    http500_attempts = 0
+
+    def http500_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal http500_attempts
+        http500_attempts += 1
+        return httpx.Response(status_code=500, text="upstream error")
+
+    async def _run_all() -> tuple:
+        adapter = ScrapeDoAdapter()
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transient_handler)) as c1:
+            r_transient = await adapter.fetch(c1, t1_entry)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(persistent_handler)) as c2:
+            r_persistent = await adapter.fetch(c2, t1_entry)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(timeout_handler)) as c3:
+            r_timeout = await adapter.fetch(c3, t1_entry)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(http500_handler)) as c4:
+            r_500 = await adapter.fetch(c4, t1_entry)
+        return r_transient, r_persistent, r_timeout, r_500
+
+    r_transient, r_persistent, r_timeout, r_500 = asyncio.run(_run_all())
+
+    assert transient_attempts == 3
+    assert r_transient.http_status == 200
+    assert r_transient.error is None
+    assert r_transient.reported_credits == 1.0
+
+    assert persistent_attempts == 3
+    assert r_persistent.http_status is None
+    assert r_persistent.error is not None
+    assert r_persistent.error.startswith("connect_error:")
+    assert "sd-retry-secret" not in r_persistent.error
+    assert "[REDACTED]" in r_persistent.error
+
+    assert timeout_attempts == 1
+    assert r_timeout.http_status is None
+    assert r_timeout.error == "timeout:ReadTimeout"
+
+    assert http500_attempts == 1
+    assert r_500.http_status == 500
+    assert r_500.error == "scrapedo_http_500: upstream error"

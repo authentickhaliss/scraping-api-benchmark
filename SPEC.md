@@ -12,7 +12,7 @@
 2. **Zyte** — Zyte API
 3. **Firecrawl** — `/v2/scrape` API
 4. **Apify** — Web Scraper / Actor API
-5. **ScrapingBee** — Web Scraping API
+5. **Scrape.do** — Web Scraping API (`api.scrape.do`)
 6. **ZenRows** — Fetch API (`/v1/`)
 
 ---

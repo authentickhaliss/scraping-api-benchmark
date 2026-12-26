@@ -8,7 +8,12 @@ import time
 
 import httpx
 
-from harness.adapters.base import AdapterResult, BaseAdapter, format_http_error
+from harness.adapters.base import (
+    AdapterResult,
+    BaseAdapter,
+    format_http_error,
+    request_with_connect_retry,
+)
 
 # Zyte browserHtml rendering + anti-bot solving on Tiers 2-4 regularly exceeds 45s.
 ZYTE_TIMEOUT_SECONDS = 150.0
@@ -38,7 +43,9 @@ class ZyteAdapter(BaseAdapter):
 
         start = time.perf_counter()
         try:
-            resp = await client.post(
+            resp = await request_with_connect_retry(
+                client,
+                "POST",
                 self.endpoint,
                 json=payload,
                 auth=(api_key, ""),

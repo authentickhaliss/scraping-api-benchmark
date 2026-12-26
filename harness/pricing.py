@@ -90,7 +90,7 @@ def calculate_attempt_cost(
 
     pricing_model = provider_cfg.get("pricing_model", "")
 
-    # Credit-multiplier subscription providers (Firecrawl, ScraperAPI, ScrapingBee, ZenRows)
+    # Credit-multiplier subscription providers (Firecrawl, ScraperAPI, Scrape.do, ZenRows)
     if pricing_model == "credits_subscription" or "base_usd_per_1k_credits" in entry_plan:
         multiplier = _resolve_multiplier(provider_cfg.get("credit_multipliers", {}), mode)
         if not billed:

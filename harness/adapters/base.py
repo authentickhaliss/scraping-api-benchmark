@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+import asyncio
 import base64
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 import math
 import os
 import re
+from typing import Any
 import urllib.parse
 
 import httpx
 
 DEFAULT_TIMEOUT_SECONDS = 45.0
+CONNECT_RETRY_DELAYS: tuple[float, ...] = (1.5, 3.0)
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 _QUERY_SECRET_RE = re.compile(
@@ -102,6 +105,32 @@ def format_http_error(
     if not snippet:
         return prefix
     return f"{prefix}: {snippet}"
+
+
+async def request_with_connect_retry(
+    client: httpx.AsyncClient,
+    method: str,
+    url: str,
+    *,
+    retry_delays: Sequence[float] | None = None,
+    **kwargs: Any,
+) -> httpx.Response:
+    """Execute an httpx request, retrying only on local httpx.ConnectError (e.g., DNS blips).
+
+    Never retries HTTP responses, timeouts, or ReadError, so zero extra provider
+    credits can be consumed by retries.
+    """
+    delays = CONNECT_RETRY_DELAYS if retry_delays is None else retry_delays
+    for attempt in range(len(delays) + 1):
+        try:
+            return await client.request(method, url, **kwargs)
+        except httpx.ConnectError:
+            if attempt >= len(delays):
+                raise
+            delay = delays[attempt]
+            if delay > 0:
+                await asyncio.sleep(delay)
+    raise RuntimeError("Unreachable connect retry state")
 
 
 class BaseAdapter(ABC):

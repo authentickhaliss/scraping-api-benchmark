@@ -6,7 +6,7 @@ from harness.adapters.apify import ApifyAdapter
 from harness.adapters.base import AdapterResult, BaseAdapter
 from harness.adapters.firecrawl import FirecrawlAdapter
 from harness.adapters.scraperapi import ScraperAPIAdapter
-from harness.adapters.scrapingbee import ScrapingBeeAdapter
+from harness.adapters.scrapedo import ScrapeDoAdapter
 from harness.adapters.zenrows import ZenRowsAdapter
 from harness.adapters.zyte import ZyteAdapter
 
@@ -15,7 +15,7 @@ ADAPTER_REGISTRY: dict[str, BaseAdapter] = {
     "scraperapi": ScraperAPIAdapter(),
     "zyte": ZyteAdapter(),
     "apify": ApifyAdapter(),
-    "scrapingbee": ScrapingBeeAdapter(),
+    "scrapedo": ScrapeDoAdapter(),
     "zenrows": ZenRowsAdapter(),
 }
 
@@ -26,7 +26,7 @@ __all__ = [
     "BaseAdapter",
     "FirecrawlAdapter",
     "ScraperAPIAdapter",
-    "ScrapingBeeAdapter",
+    "ScrapeDoAdapter",
     "ZenRowsAdapter",
     "ZyteAdapter",
 ]

@@ -1,4 +1,4 @@
-"""ScrapingBee HTML API (/api/v1) adapter."""
+"""Scrape.do Web Scraping API (https://api.scrape.do/) adapter."""
 
 from __future__ import annotations
 
@@ -12,76 +12,66 @@ from harness.adapters.base import (
     BaseAdapter,
     format_http_error,
     parse_credit_header,
+    request_with_connect_retry,
 )
 
-# ScrapingBee server timeout is 140s; set client timeout to 150s to avoid premature disconnects.
-SCRAPINGBEE_TIMEOUT_SECONDS = 150.0
+# Generous client timeout for headless rendering and residential/mobile proxy retries.
+SCRAPEDO_TIMEOUT_SECONDS = 150.0
 
 
-class ScrapingBeeAdapter(BaseAdapter):
-    name = "scrapingbee"
-    endpoint = "https://app.scrapingbee.com/api/v1"
+class ScrapeDoAdapter(BaseAdapter):
+    name = "scrapedo"
+    endpoint = "https://api.scrape.do/"
 
     def required_env_vars(self) -> tuple[str, ...]:
-        return ("SCRAPINGBEE_API_KEY",)
+        return ("SCRAPEDO_API_KEY",)
 
     def select_mode(self, tier: str) -> str:
         if tier == "tier_1_static":
             return "plain_http"
         if tier == "tier_2_js_spa":
             return "js_rendering"
-        if tier == "tier_3_ecommerce":
-            return "premium_proxy_with_js"
-        return "stealth_proxy_with_js"
+        # Scrape.do top tier is super=true + render=true (25 credits) across both
+        # tier_3_ecommerce and tier_4_antibot.
+        return "premium_proxy_with_js"
 
-    def _build_params(self, url: str, tier: str) -> dict[str, str]:
+    def _build_params(self, api_key: str, url: str, tier: str) -> dict[str, str]:
         params: dict[str, str] = {
+            "token": api_key,
             "url": url,
         }
-        if tier == "tier_1_static":
-            params["render_js"] = "false"
-        elif tier == "tier_2_js_spa":
-            params["render_js"] = "true"
-        elif tier == "tier_3_ecommerce":
-            params["render_js"] = "true"
-            params["premium_proxy"] = "true"
-        else:
-            params["render_js"] = "true"
-            params["stealth_proxy"] = "true"
+        if tier == "tier_2_js_spa":
+            params["render"] = "true"
+        elif tier in ("tier_3_ecommerce", "tier_4_antibot"):
+            params["render"] = "true"
+            params["super"] = "true"
         return params
 
     async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
         tier = url_entry["tier"]
         mode_used = self.select_mode(tier)
-        api_key = (os.environ.get("SCRAPINGBEE_API_KEY") or "").strip()
-        params = self._build_params(url=url_entry["url"], tier=tier)
-        headers = {"Authorization": f"Bearer {api_key}"}
+        api_key = (os.environ.get("SCRAPEDO_API_KEY") or "").strip()
+        params = self._build_params(api_key=api_key, url=url_entry["url"], tier=tier)
 
         start = time.perf_counter()
         try:
-            resp = await client.get(
+            resp = await request_with_connect_retry(
+                client,
+                "GET",
                 self.endpoint,
                 params=params,
-                headers=headers,
-                timeout=SCRAPINGBEE_TIMEOUT_SECONDS,
+                timeout=SCRAPEDO_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
 
-            spb_initial = resp.headers.get("Spb-initial-status-code", "").strip()
-            if resp.status_code == 200 and spb_initial.isdigit():
-                initial_code = int(spb_initial)
-                # ScrapingBee follows 3xx redirects automatically; keep 200 when initial hop was 3xx.
-                target_status = 200 if 300 <= initial_code < 400 else initial_code
-            else:
-                target_status = resp.status_code
-
+            target_status = resp.status_code
             raw_body = resp.text if resp.status_code == 200 else ""
             content_bytes = len(resp.content) if resp.status_code == 200 else 0
-            reported_credits = parse_credit_header(resp.headers.get("Spb-cost"))
+            reported_credits = parse_credit_header(resp.headers.get("Scrape.do-Request-Cost"))
             err_msg = (
                 None
                 if resp.status_code == 200
-                else format_http_error(f"scrapingbee_http_{resp.status_code}", resp.text, (api_key,))
+                else format_http_error(f"scrapedo_http_{resp.status_code}", resp.text, (api_key,))
             )
 
             return AdapterResult(

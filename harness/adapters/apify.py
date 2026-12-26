@@ -12,6 +12,7 @@ from harness.adapters.base import (
     BaseAdapter,
     DEFAULT_TIMEOUT_SECONDS,
     format_http_error,
+    request_with_connect_retry,
 )
 
 # Apify allows waitForFinish up to 60s; keep httpx read timeout >= 75s so the client
@@ -69,7 +70,9 @@ class ApifyAdapter(BaseAdapter):
         start = time.perf_counter()
         direct_cost_usd: float | None = None
         try:
-            run_resp = await client.post(
+            run_resp = await request_with_connect_retry(
+                client,
+                "POST",
                 self.runs_endpoint,
                 json=actor_input,
                 headers=headers,
@@ -103,7 +106,9 @@ class ApifyAdapter(BaseAdapter):
 
             if run_status in ("RUNNING", "READY") and run_id:
                 poll_url = f"{self.actor_runs_base}/{run_id}?waitForFinish=60"
-                poll_resp = await client.get(
+                poll_resp = await request_with_connect_retry(
+                    client,
+                    "GET",
                     poll_url,
                     headers={"Authorization": f"Bearer {api_token}"},
                     timeout=APIFY_WAIT_TIMEOUT_SECONDS,
@@ -159,7 +164,9 @@ class ApifyAdapter(BaseAdapter):
                 )
 
             items_url = f"{self.datasets_base}/{dataset_id}/items"
-            items_resp = await client.get(
+            items_resp = await request_with_connect_retry(
+                client,
+                "GET",
                 items_url,
                 params={"clean": "true", "limit": "1"},
                 headers=headers,

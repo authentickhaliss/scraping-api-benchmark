@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated_utc": "2026-12-24T00:00:00Z",
+  "last_updated_utc": "2026-12-26T00:00:00Z",
   "notes": "Baseline entry-plan rates and documented credit multipliers. Verify live docs before each monthly run.",
   "providers": {
     "firecrawl": {
@@ -175,22 +175,22 @@
       "pricing_url": "https://apify.com/pricing",
       "verified_by_human": true
     },
-    "scrapingbee": {
-      "display_name": "ScrapingBee",
-      "product_endpoint": "HTML API (https://app.scrapingbee.com/api/v1)",
+    "scrapedo": {
+      "display_name": "Scrape.do",
+      "product_endpoint": "Web Scraping API (https://api.scrape.do/)",
       "pricing_model": "credits_subscription",
       "free_tier": {
         "available": true,
-        "recurring_monthly": false,
-        "allowance": "1,000 trial credits (no card, 5 concurrent requests)",
-        "expires_days": 14
+        "recurring_monthly": true,
+        "allowance": "1,000 credits/month (no card, 5 concurrent requests, all features unlocked)",
+        "expires_days": null
       },
       "entry_paid_plan": {
-        "name": "Hobby",
-        "monthly_usd": 19.0,
-        "annual_equiv_monthly_usd": null,
-        "included_credits": 100000,
-        "base_usd_per_1k_credits": 0.19,
+        "name": "Hobby (Monthly)",
+        "monthly_usd": 29.0,
+        "annual_equiv_monthly_usd": 24.17,
+        "included_credits": 250000,
+        "base_usd_per_1k_credits": 0.116,
         "credits_roll_over": false
       },
       "credit_multipliers": {
@@ -198,7 +198,7 @@
         "js_rendering": 5,
         "premium_proxy_no_js": 10,
         "premium_proxy_with_js": 25,
-        "stealth_proxy_with_js": 75,
+        "stealth_proxy_with_js": 25,
         "markdown_output_addon": 0
       },
       "billing_on_status": {
@@ -210,9 +210,9 @@
         "http_500": false,
         "timeout_no_doc": false
       },
-      "notes": "Stealth proxy always includes JS rendering (75 credits, no non-JS option); render_js=true (5 credits) is enabled by default unless render_js=false is passed. Billed statuses: 200, 404, 410 (and target 413 per HTML API docs); all other statuses including 401/403/429/500 cost 0 credits (by default transparent_status_code=false maps target 401/403/503 to unbilled 500). Auto-Mode (mode=auto, GET only) escalates tiers and charges only the succeeding tier (0 on failure), reported via Spb-auto-cost (standard requests use Spb-cost); ai_query adds +5 credits; HTML API targeting Google URLs costs 15 credits on classic/premium proxies (75 on stealth). Unused monthly credits expire at renewal (no rollover; unused credits transfer only on plan upgrade/downgrade); both /pricing/ and the updated available-plans-explained KB article (2026-12-23) confirm Hobby at 100,000 credits for $19/mo (monthly-only, excl. VAT).",
-      "docs_url": "https://www.scrapingbee.com/documentation/",
-      "pricing_url": "https://www.scrapingbee.com/pricing/",
+      "notes": "Credit multipliers: normal datacenter = 1, render=true (headless browser) = 5, super=true (residential/mobile proxy) = 10, super=true&render=true = 25. No separate stealth tier above 25x: both Tier 3 and Tier 4 use super=true&render=true (25 credits). Actual per-request credit cost is returned in the Scrape.do-Request-Cost response header. Successful responses (2xx, 404, 410) are billed; failed requests (401, 403, 429, 5xx, timeouts) are not charged. Free plan includes 1,000 recurring monthly credits with all features unlocked; Hobby plan is $29/mo ($290/yr, pay 10 months for 12) for 250,000 credits.",
+      "docs_url": "https://scrape.do/documentation/",
+      "pricing_url": "https://scrape.do/pricing/",
       "verified_by_human": true
     },
     "zenrows": {

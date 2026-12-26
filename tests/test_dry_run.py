@@ -23,7 +23,7 @@ ALL_ENV_VARS = (
     "SCRAPERAPI_API_KEY",
     "APIFY_API_TOKEN",
     "ZYTE_API_KEY",
-    "SCRAPINGBEE_API_KEY",
+    "SCRAPEDO_API_KEY",
     "ZENROWS_API_KEY",
 )
 
@@ -42,7 +42,9 @@ def test_dry_run_exits_zero_with_missing_env_vars_and_validates_all_providers(
     assert "DRY_RUN_OK" in captured.out
     assert "selected_urls=1" in captured.out
     assert "scraperapi" in ADAPTER_REGISTRY
+    assert "scrapedo" in ADAPTER_REGISTRY
     assert "zenrows" in ADAPTER_REGISTRY
+    assert "scrapingbee" not in ADAPTER_REGISTRY
     assert "oxylabs" not in ADAPTER_REGISTRY
     for provider_name in ADAPTER_REGISTRY:
         assert provider_name in captured.out
@@ -137,3 +139,10 @@ def test_serialized_results_strip_all_raw_html_and_secrets() -> None:
     )
     assert "SA_SECRET_789" not in redacted_sa
     assert "[REDACTED]" in redacted_sa
+
+    redacted_sd = sanitize_error_message(
+        "GET https://api.scrape.do/?token=SD_SECRET_456&url=https://example.com failed",
+        secrets=("SD_SECRET_456",),
+    )
+    assert "SD_SECRET_456" not in redacted_sd
+    assert "[REDACTED]" in redacted_sd

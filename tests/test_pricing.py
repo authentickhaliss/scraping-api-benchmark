@@ -92,22 +92,33 @@ def test_firecrawl_billing_and_flat_enhanced_proxy_rate(
     assert premium_200["cost_usd"] == pytest.approx(expected_single_credit_usd)
 
 
-def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
+def test_scrapedo_25x_super_render_multiplier_and_404_410_billed(
     pricing_rules: dict,
 ) -> None:
-    stealth = calculate_attempt_cost(
-        provider="scrapingbee",
-        mode="stealth_proxy_with_js",
+    super_render = calculate_attempt_cost(
+        provider="scrapedo",
+        mode="premium_proxy_with_js",
         http_status=200,
         clean=True,
         pricing_rules=pricing_rules,
     )
-    assert stealth["billed"] is True
-    assert stealth["credits_charged"] == 75.0
-    assert stealth["cost_usd"] == pytest.approx(75.0 * 0.19 / 1000.0)
+    assert super_render["billed"] is True
+    assert super_render["credits_charged"] == 25.0
+    assert super_render["cost_usd"] == pytest.approx(25.0 * 0.116 / 1000.0)
+
+    js_only = calculate_attempt_cost(
+        provider="scrapedo",
+        mode="js_rendering",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+    )
+    assert js_only["billed"] is True
+    assert js_only["credits_charged"] == 5.0
+    assert js_only["cost_usd"] == pytest.approx(5.0 * 0.116 / 1000.0)
 
     not_found = calculate_attempt_cost(
-        provider="scrapingbee",
+        provider="scrapedo",
         mode="plain_http",
         http_status=404,
         clean=False,
@@ -115,10 +126,10 @@ def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
     )
     assert not_found["billed"] is True
     assert not_found["credits_charged"] == 1.0
-    assert not_found["cost_usd"] == pytest.approx(0.19 / 1000.0)
+    assert not_found["cost_usd"] == pytest.approx(0.116 / 1000.0)
 
     gone_410 = calculate_attempt_cost(
-        provider="scrapingbee",
+        provider="scrapedo",
         mode="plain_http",
         http_status=410,
         clean=False,
@@ -126,10 +137,10 @@ def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
     )
     assert gone_410["billed"] is True
     assert gone_410["credits_charged"] == 1.0
-    assert gone_410["cost_usd"] == pytest.approx(0.19 / 1000.0)
+    assert gone_410["cost_usd"] == pytest.approx(0.116 / 1000.0)
 
     blocked_403 = calculate_attempt_cost(
-        provider="scrapingbee",
+        provider="scrapedo",
         mode="plain_http",
         http_status=403,
         clean=False,
@@ -139,7 +150,7 @@ def test_scrapingbee_75x_stealth_multiplier_and_404_billed(
     assert blocked_403["cost_usd"] == 0.0
 
     server_err_500 = calculate_attempt_cost(
-        provider="scrapingbee",
+        provider="scrapedo",
         mode="plain_http",
         http_status=500,
         clean=False,
@@ -219,7 +230,7 @@ def test_zenrows_25x_protected_multiplier_404_billed_and_403_unbilled(
 
 def test_unknown_mode_falls_back_to_plain_http(pricing_rules: dict) -> None:
     fallback = calculate_attempt_cost(
-        provider="scrapingbee",
+        provider="scrapedo",
         mode="unrecognized_mode_name",
         http_status=200,
         clean=True,
@@ -227,7 +238,7 @@ def test_unknown_mode_falls_back_to_plain_http(pricing_rules: dict) -> None:
     )
     assert fallback["billed"] is True
     assert fallback["credits_charged"] == 1.0
-    assert fallback["cost_usd"] == pytest.approx(0.19 / 1000.0)
+    assert fallback["cost_usd"] == pytest.approx(0.116 / 1000.0)
 
 
 def test_scraperapi_multipliers_404_billed_and_403_500_unbilled(

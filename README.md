@@ -1,6 +1,6 @@
 # Web Scraping & AI Data API Benchmark
 
-An open-source, reproducible Python benchmark measuring the real-world reliability of 6 web scraping APIs (ScraperAPI, Zyte, Firecrawl, Apify, ScrapingBee, and ZenRows) across 25 public URLs spanning static pages, JS-heavy SPAs, e-commerce listings, and anti-bot protected targets. Instead of relying on advertised base-credit pricing, it measures true cost per 1,000 **clean** pages alongside HTTP-200 soft-block rates, p50/p95 latency, and failed-request billing rules.
+An open-source, reproducible Python benchmark measuring the real-world reliability of 6 web scraping APIs (ScraperAPI, Zyte, Firecrawl, Apify, Scrape.do, and ZenRows) across 25 public URLs spanning static pages, JS-heavy SPAs, e-commerce listings, and anti-bot protected targets. Instead of relying on advertised base-credit pricing, it measures true cost per 1,000 **clean** pages alongside HTTP-200 soft-block rates, p50/p95 latency, and failed-request billing rules.
 
 ## Editorial Independence
 
