@@ -532,3 +532,46 @@ def test_aggregate_provider_metrics_and_zero_clean_handling() -> None:
     zero_summary = aggregate_provider_metrics("firecrawl", zero_clean_runs)
     assert zero_summary["clean_count"] == 0
     assert zero_summary["effective_cost_per_1k_clean_usd"] is None
+
+
+def test_reported_credits_overrides_static_multiplier_and_falls_back_when_none(
+    pricing_rules: dict,
+) -> None:
+    # ScraperAPI sa-credit-cost=40 overrides static 25x multiplier.
+    sa_reported_40 = calculate_attempt_cost(
+        provider="scraperapi",
+        mode="premium_proxy_with_js",
+        http_status=200,
+        clean=True,
+        pricing_rules=pricing_rules,
+        reported_credits=40.0,
+    )
+    assert sa_reported_40["billed"] is True
+    assert sa_reported_40["credits_charged"] == pytest.approx(40.0)
+    assert sa_reported_40["cost_usd"] == pytest.approx(40.0 * 0.49 / 1000.0)
+
+    # Reported 0 credits (e.g., ZenRows 400 REQS001 or Scrape.do 502) bills $0.
+    zr_reported_zero = calculate_attempt_cost(
+        provider="zenrows",
+        mode="plain_http",
+        http_status=400,
+        clean=False,
+        pricing_rules=pricing_rules,
+        reported_credits=0.0,
+    )
+    assert zr_reported_zero["billed"] is False
+    assert zr_reported_zero["credits_charged"] == 0.0
+    assert zr_reported_zero["cost_usd"] == 0.0
+
+    # Missing header (None) falls back cleanly to static credit_multipliers.
+    sd_fallback = calculate_attempt_cost(
+        provider="scrapedo",
+        mode="js_rendering",
+        http_status=200,
+        clean=False,
+        pricing_rules=pricing_rules,
+        reported_credits=None,
+    )
+    assert sd_fallback["billed"] is True
+    assert sd_fallback["credits_charged"] == pytest.approx(5.0)
+    assert sd_fallback["cost_usd"] == pytest.approx(5.0 * 0.116 / 1000.0)

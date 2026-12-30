@@ -61,6 +61,7 @@ def calculate_attempt_cost(
     pricing_rules: dict,
     direct_cost_usd: float | None = None,
     tier: str | None = None,
+    reported_credits: float | None = None,
 ) -> dict:
     """Calculate whether a single attempt is billed, credits charged, and USD cost."""
     providers_cfg = pricing_rules.get("providers", pricing_rules)
@@ -90,12 +91,28 @@ def calculate_attempt_cost(
 
     pricing_model = provider_cfg.get("pricing_model", "")
 
+    has_valid_reported = (
+        reported_credits is not None
+        and not isinstance(reported_credits, bool)
+        and math.isfinite(float(reported_credits))
+        and float(reported_credits) >= 0.0
+    )
+
     # Credit-multiplier subscription providers (Firecrawl, ScraperAPI, Scrape.do, ZenRows)
     if pricing_model == "credits_subscription" or "base_usd_per_1k_credits" in entry_plan:
+        base_per_1k = float(entry_plan["base_usd_per_1k_credits"])
+        if has_valid_reported:
+            credits_used = float(reported_credits)  # type: ignore[arg-type]
+            if credits_used <= 0.0:
+                return {"billed": False, "credits_charged": 0.0, "cost_usd": 0.0}
+            return {
+                "billed": True,
+                "credits_charged": credits_used,
+                "cost_usd": round(credits_used * (base_per_1k / 1000.0), 8),
+            }
         multiplier = _resolve_multiplier(provider_cfg.get("credit_multipliers", {}), mode)
         if not billed:
             return {"billed": False, "credits_charged": 0.0, "cost_usd": 0.0}
-        base_per_1k = float(entry_plan["base_usd_per_1k_credits"])
         cost_usd = round(multiplier * (base_per_1k / 1000.0), 8)
         return {
             "billed": True,
@@ -123,10 +140,19 @@ def calculate_attempt_cost(
 
     # Generic per-1k-requests pricing model support
     if "base_usd_per_1k_requests" in entry_plan:
+        base_per_1k = float(entry_plan["base_usd_per_1k_requests"])
+        if has_valid_reported:
+            credits_used = float(reported_credits)  # type: ignore[arg-type]
+            if credits_used <= 0.0:
+                return {"billed": False, "credits_charged": 0.0, "cost_usd": 0.0}
+            return {
+                "billed": True,
+                "credits_charged": credits_used,
+                "cost_usd": round((base_per_1k / 1000.0) * credits_used, 8),
+            }
         multiplier = _resolve_multiplier(provider_cfg.get("credit_multipliers", {}), mode)
         if not billed:
             return {"billed": False, "credits_charged": 0.0, "cost_usd": 0.0}
-        base_per_1k = float(entry_plan["base_usd_per_1k_requests"])
         cost_usd = round((base_per_1k / 1000.0) * multiplier, 8)
         return {
             "billed": True,

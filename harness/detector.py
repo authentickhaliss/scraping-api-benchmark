@@ -3,6 +3,23 @@
 from __future__ import annotations
 
 from html.parser import HTMLParser
+import re
+
+_HTML_DOC_RE = re.compile(
+    r"<(?:!doctype\s+html|html|head|body|div|p|h[1-6]|section|article|main|span|ul|ol|li|table|title|script|style)\b",
+    re.IGNORECASE,
+)
+_MD_AUTOLINK_RE = re.compile(r"<((?:https?://|mailto:)[^>\s]+)>", re.IGNORECASE)
+_MD_IMAGE_RE = re.compile(r"!\[([^\]]*)\]\([^)]+\)")
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+_MD_HEADING_PREFIX_RE = re.compile(r"(?m)^\s{0,3}#{1,6}\s+")
+_MD_LEADING_H1_RE = re.compile(r"(?m)^\s{0,3}#\s+(.+?)\s*$")
+_MD_LIST_PREFIX_RE = re.compile(r"(?m)^\s{0,3}(?:[-*+]|\d+[.)])\s+")
+_MD_BLOCKQUOTE_RE = re.compile(r"(?m)^\s{0,3}>\s?")
+_MD_FENCE_RE = re.compile(r"(?m)^\s{0,3}```.*$")
+_MD_HR_RE = re.compile(r"(?m)^\s{0,3}(?:[-*_]\s*){3,}$")
+_MD_INLINE_SYNTAX_RE = re.compile(r"(\*\*|__|~~|`)")
+_MD_EMPHASIS_RE = re.compile(r"(?<!\w)[*_]([^*_\n]+)[*_](?!\w)")
 
 IGNORED_TAGS: frozenset[str] = frozenset({"script", "style", "noscript"})
 
@@ -79,7 +96,7 @@ EMBEDDABLE_MIN_SAFE_WORD_COUNT = 250
 
 
 class _VisibleTextExtractor(HTMLParser):
-    """Strips <script>, <style>, and <noscript> content while preserving visible text and title."""
+    """Strips <script>, <style>, and <noscript> content while preserving visible text, title, and non-ignored DOM tags."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -87,6 +104,17 @@ class _VisibleTextExtractor(HTMLParser):
         self._in_title = False
         self._chunks: list[str] = []
         self._title_chunks: list[str] = []
+        self._dom_chunks: list[str] = []
+
+    def _record_dom_tag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if not attrs:
+            self._dom_chunks.append(f"<{tag}>")
+            return
+        attr_parts = [
+            f'{k}="{v}"' if v is not None else k
+            for k, v in attrs
+        ]
+        self._dom_chunks.append(f"<{tag} {' '.join(attr_parts)}>")
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         lower_tag = tag.lower()
@@ -95,8 +123,11 @@ class _VisibleTextExtractor(HTMLParser):
         elif lower_tag == "title" and self._ignored_depth == 0:
             self._in_title = True
             self._chunks.append(" ")
-        elif self._ignored_depth == 0 and lower_tag in BLOCK_LEVEL_TAGS:
-            self._chunks.append(" ")
+            self._record_dom_tag(lower_tag, attrs)
+        elif self._ignored_depth == 0:
+            self._record_dom_tag(lower_tag, attrs)
+            if lower_tag in BLOCK_LEVEL_TAGS:
+                self._chunks.append(" ")
 
     def handle_endtag(self, tag: str) -> None:
         lower_tag = tag.lower()
@@ -110,8 +141,10 @@ class _VisibleTextExtractor(HTMLParser):
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         lower_tag = tag.lower()
-        if self._ignored_depth == 0 and lower_tag in BLOCK_LEVEL_TAGS:
-            self._chunks.append(" ")
+        if self._ignored_depth == 0:
+            self._record_dom_tag(lower_tag, attrs)
+            if lower_tag in BLOCK_LEVEL_TAGS:
+                self._chunks.append(" ")
 
     def handle_data(self, data: str) -> None:
         if self._ignored_depth == 0 and data:
@@ -125,15 +158,47 @@ class _VisibleTextExtractor(HTMLParser):
     def get_title(self) -> str:
         return "".join(self._title_chunks).strip()
 
+    def get_dom_markup(self) -> str:
+        return " ".join(self._dom_chunks)
 
-def extract_text_and_title(body: str) -> tuple[str, str]:
-    """Extract (visible_text, title_text) from HTML or plain/markdown text."""
+
+def _normalize_markdown_to_text_and_title(body: str) -> tuple[str, str]:
+    """Normalize Markdown text so word_count, title, and autolinks match equivalent HTML."""
+    heading_match = _MD_LEADING_H1_RE.search(body)
+    inferred_title = heading_match.group(1).strip() if heading_match else ""
+    inferred_title = _MD_INLINE_SYNTAX_RE.sub("", inferred_title)
+    inferred_title = _MD_EMPHASIS_RE.sub(r"\1", inferred_title).strip()
+
+    text = _MD_AUTOLINK_RE.sub(r"\1", body)
+    text = _MD_FENCE_RE.sub("", text)
+    text = _MD_HR_RE.sub("", text)
+    text = _MD_IMAGE_RE.sub(r"\1", text)
+    text = _MD_LINK_RE.sub(r"\1", text)
+    text = _MD_BLOCKQUOTE_RE.sub("", text)
+    text = _MD_HEADING_PREFIX_RE.sub("", text)
+    text = _MD_LIST_PREFIX_RE.sub("", text)
+    text = _MD_INLINE_SYNTAX_RE.sub("", text)
+    text = _MD_EMPHASIS_RE.sub(r"\1", text)
+    return (text, inferred_title)
+
+
+def _extract_text_title_and_dom(body: str) -> tuple[str, str, str]:
+    """Extract (visible_text, title_text, non_ignored_dom_markup) from HTML or Markdown."""
     if not body:
-        return ("", "")
+        return ("", "", "")
+    if not _HTML_DOC_RE.search(body):
+        md_text, md_title = _normalize_markdown_to_text_and_title(body)
+        return (md_text, md_title, "")
     extractor = _VisibleTextExtractor()
     extractor.feed(body)
     extractor.close()
-    return (extractor.get_text(), extractor.get_title())
+    return (extractor.get_text(), extractor.get_title(), extractor.get_dom_markup())
+
+
+def extract_text_and_title(body: str) -> tuple[str, str]:
+    """Extract (visible_text, title_text) from HTML or plain/markdown text."""
+    text, title, _ = _extract_text_title_and_dom(body)
+    return (text, title)
 
 
 def extract_visible_text(body: str) -> str:
@@ -150,6 +215,10 @@ def _utf8_byte_offset(haystack: str, needle: str) -> int | None:
     return len(haystack[:idx].encode("utf-8", errors="replace"))
 
 
+def _collapse_ws_lower(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
 def evaluate_response_with_trace(
     body: str,
     http_status: int | None,
@@ -159,11 +228,12 @@ def evaluate_response_with_trace(
     """Classify an API response and emit a full diagnostic decision trace."""
     safe_body = body or ""
     content_bytes = len(safe_body.encode("utf-8", errors="replace"))
-    visible_text, title_text = extract_text_and_title(safe_body)
+    visible_text, title_text, dom_markup = _extract_text_title_and_dom(safe_body)
     word_count = len(visible_text.split())
 
-    visible_lower = visible_text.lower()
-    title_lower = title_text.lower()
+    visible_norm = _collapse_ws_lower(visible_text)
+    title_norm = _collapse_ws_lower(title_text)
+    dom_lower = dom_markup.lower()
     body_lower = safe_body.lower()
 
     min_word_count = int(url_entry.get("min_word_count", 0))
@@ -172,12 +242,14 @@ def evaluate_response_with_trace(
     marker_results: list[dict] = []
     matched_markers: list[str] = []
     for marker in expected_markers:
-        needle = marker.lower()
-        vis_offset = _utf8_byte_offset(visible_lower, needle)
-        raw_offset = _utf8_byte_offset(body_lower, needle)
+        needle_norm = _collapse_ws_lower(marker)
+        needle_raw = marker.lower()
+        vis_offset = _utf8_byte_offset(visible_norm, needle_norm) if needle_norm else None
+        raw_offset = _utf8_byte_offset(body_lower, needle_raw) if needle_raw else None
         in_vis = vis_offset is not None
         in_raw = raw_offset is not None
-        is_matched = in_vis or in_raw
+        # Match strictly against visible text (never unexecuted <script> or <head> markup).
+        is_matched = in_vis
         if is_matched:
             matched_markers.append(marker)
         marker_results.append(
@@ -194,20 +266,21 @@ def evaluate_response_with_trace(
     matched_tier1_text = [
         sig
         for sig in INTERSTITIAL_TEXT_SIGNATURES
-        if sig in visible_lower or sig in title_lower
+        if sig in visible_norm or sig in title_norm
     ]
+    # Scan only active non-ignored DOM tags/attributes (excludes dormant <style>/<script> rules).
     matched_tier1_dom = [
-        sig for sig in INTERSTITIAL_DOM_SIGNATURES if sig in body_lower
+        sig for sig in INTERSTITIAL_DOM_SIGNATURES if sig in dom_lower
     ]
 
     short_page_threshold = max(min_word_count, EMBEDDABLE_MIN_SAFE_WORD_COUNT)
     matched_tier2_tokens: list[str] = []
     triggered_tier2_tokens: list[str] = []
     for token in EMBEDDABLE_BLOCK_TOKENS:
-        if token in visible_lower or token in body_lower:
+        if token in visible_norm or token in dom_lower or token in body_lower:
             matched_tier2_tokens.append(token)
             if (
-                token in title_lower
+                token in title_norm
                 or word_count < short_page_threshold
                 or len(matched_markers) == 0
             ):

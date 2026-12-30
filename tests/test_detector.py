@@ -843,6 +843,8 @@ def test_evaluate_response_with_trace_emits_full_decision_trace() -> None:
     assert markers_by_name["Asynchronous I/O"]["matched"] is True
     assert markers_by_name["Asynchronous I/O"]["in_visible_text"] is True
     assert isinstance(markers_by_name["Asynchronous I/O"]["visible_byte_offset"], int)
+    # <script>-only markers must NOT count as matched, while raw offset is preserved in trace.
+    assert markers_by_name["Event Loop"]["matched"] is False
     assert markers_by_name["Event Loop"]["in_visible_text"] is False
     assert markers_by_name["Event Loop"]["in_raw_body"] is True
     assert isinstance(markers_by_name["Event Loop"]["raw_byte_offset"], int)
@@ -867,9 +869,8 @@ def test_html_and_markdown_same_verdict_on_equivalent_prose() -> None:
     assert res_html["matched_markers"] == res_md["matched_markers"]
 
 
-def test_html_vs_markdown_parity_gap_documented_for_phase_3() -> None:
-    import pytest
-
+def test_html_vs_markdown_parity_across_lists_titles_and_autolinks() -> None:
+    # 1. Bullet lists must yield identical word_count and verdict.
     list_entry = {
         **SAMPLE_URL_ENTRY,
         "expected_markers": ["Asynchronous I/O"],
@@ -886,9 +887,56 @@ def test_html_vs_markdown_parity_gap_documented_for_phase_3() -> None:
     )
     res_html = evaluate_response(body=html_list, http_status=200, url_entry=list_entry)
     res_md = evaluate_response(body=md_list, http_status=200, url_entry=list_entry)
-    if res_html["status"] != res_md["status"]:
-        pytest.xfail(
-            "Phase 0 B5 confirmed bug: Markdown syntax tokens (#, -) inflate word_count "
-            "relative to equivalent HTML; remediated in Phase 3."
-        )
-    assert res_html["status"] == res_md["status"]
+    assert res_html["word_count"] == res_md["word_count"] == 12
+    assert res_html["status"] == res_md["status"] == "soft_block"
+    assert res_html["block_reason"] == res_md["block_reason"] == "low_word_count"
+
+    # 2. Tier-2 Access Denied heading/title must trigger identically in HTML and Markdown.
+    long_filler = " ".join(f"w{i}" for i in range(300))
+    title_entry = {
+        **SAMPLE_URL_ENTRY,
+        "expected_markers": ["Asynchronous I/O"],
+        "min_word_count": 200,
+    }
+    html_denied = (
+        f"<html><head><title>Access Denied</title></head>"
+        f"<body><p>Asynchronous I/O {long_filler}</p></body></html>"
+    )
+    md_denied = f"# Access Denied\n\nAsynchronous I/O {long_filler}\n"
+    ev_html_denied = evaluate_response(html_denied, 200, title_entry)
+    ev_md_denied = evaluate_response(md_denied, 200, title_entry)
+    assert ev_html_denied["status"] == ev_md_denied["status"] == "soft_block"
+    assert ev_html_denied["block_reason"] == ev_md_denied["block_reason"] == "block_signature:access denied"
+
+    # 3. Markdown autolinks <https://...> remain visible for marker matching.
+    autolink_entry = {
+        **SAMPLE_URL_ENTRY,
+        "expected_markers": ["https://example.org/docs"],
+        "min_word_count": 5,
+    }
+    md_auto = "Visit <https://example.org/docs> for complete API reference documentation."
+    ev_auto = evaluate_response(md_auto, 200, autolink_entry)
+    assert ev_auto["status"] == "clean"
+    assert ev_auto["matched_markers"] == ["https://example.org/docs"]
+
+
+def test_dormant_style_px_captcha_is_not_soft_block_but_active_dom_div_is() -> None:
+    filler = " ".join(f"product{i}" for i in range(60))
+    dormant_style_html = (
+        "<html><head><title>Catalog</title>"
+        "<style>#px-captcha-modal { background-color: white !important; }</style>"
+        "<script>window.__px = 'px-captcha';</script></head>"
+        f"<body><h1>Asynchronous   I/O</h1><p>Event\nLoop {filler}</p></body></html>"
+    )
+    res_clean = evaluate_response(dormant_style_html, 200, SAMPLE_URL_ENTRY)
+    assert res_clean["status"] == "clean"
+    assert res_clean["clean"] is True
+    assert res_clean["matched_markers"] == ["Asynchronous I/O", "Event Loop"]
+
+    active_wall_html = (
+        "<html><head><title>Verify</title></head>"
+        f'<body><div id="px-captcha"></div><p>Asynchronous I/O {filler}</p></body></html>'
+    )
+    res_blocked = evaluate_response(active_wall_html, 200, SAMPLE_URL_ENTRY)
+    assert res_blocked["status"] == "soft_block"
+    assert res_blocked["block_reason"] == "block_signature:px-captcha"

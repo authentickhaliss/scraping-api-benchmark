@@ -398,6 +398,7 @@ async def _execute_live_benchmark(
                 pricing_rules=pricing_rules,
                 direct_cost_usd=adapter_result.direct_cost_usd,
                 tier=url_entry["tier"],
+                reported_credits=adapter_result.reported_credits,
             )
             if save_raw_dir is not None:
                 write_raw_diagnostic_artifact(
