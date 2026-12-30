@@ -142,13 +142,21 @@ def extract_visible_text(body: str) -> str:
     return text
 
 
-def evaluate_response(
+def _utf8_byte_offset(haystack: str, needle: str) -> int | None:
+    """Return the UTF-8 byte offset of needle in haystack (case-insensitive), or None."""
+    idx = haystack.find(needle)
+    if idx == -1:
+        return None
+    return len(haystack[:idx].encode("utf-8", errors="replace"))
+
+
+def evaluate_response_with_trace(
     body: str,
     http_status: int | None,
     url_entry: dict,
     error: str | None = None,
 ) -> dict:
-    """Classify an API response into clean, soft_block, or hard_error metadata."""
+    """Classify an API response and emit a full diagnostic decision trace."""
     safe_body = body or ""
     content_bytes = len(safe_body.encode("utf-8", errors="replace"))
     visible_text, title_text = extract_text_and_title(safe_body)
@@ -158,101 +166,141 @@ def evaluate_response(
     title_lower = title_text.lower()
     body_lower = safe_body.lower()
 
+    min_word_count = int(url_entry.get("min_word_count", 0))
     expected_markers: list[str] = list(url_entry.get("expected_markers") or [])
-    matched_markers = [
-        marker
-        for marker in expected_markers
-        if marker.lower() in visible_lower or marker.lower() in body_lower
+
+    marker_results: list[dict] = []
+    matched_markers: list[str] = []
+    for marker in expected_markers:
+        needle = marker.lower()
+        vis_offset = _utf8_byte_offset(visible_lower, needle)
+        raw_offset = _utf8_byte_offset(body_lower, needle)
+        in_vis = vis_offset is not None
+        in_raw = raw_offset is not None
+        is_matched = in_vis or in_raw
+        if is_matched:
+            matched_markers.append(marker)
+        marker_results.append(
+            {
+                "marker": marker,
+                "matched": is_matched,
+                "in_visible_text": in_vis,
+                "in_raw_body": in_raw,
+                "visible_byte_offset": vis_offset,
+                "raw_byte_offset": raw_offset,
+            }
+        )
+
+    matched_tier1_text = [
+        sig
+        for sig in INTERSTITIAL_TEXT_SIGNATURES
+        if sig in visible_lower or sig in title_lower
+    ]
+    matched_tier1_dom = [
+        sig for sig in INTERSTITIAL_DOM_SIGNATURES if sig in body_lower
     ]
 
-    if error:
-        return {
-            "status": "hard_error",
-            "clean": False,
-            "block_reason": f"error:{error}",
-            "word_count": word_count,
-            "matched_markers": matched_markers,
-            "content_bytes": content_bytes,
-        }
-
-    if http_status != 200:
-        return {
-            "status": "hard_error",
-            "clean": False,
-            "block_reason": f"http_status:{http_status}",
-            "word_count": word_count,
-            "matched_markers": matched_markers,
-            "content_bytes": content_bytes,
-        }
-
-    min_word_count = int(url_entry.get("min_word_count", 0))
-
-    # Tier 1: Interstitial signatures always indicate a soft-block, even if markers match.
-    for sig in INTERSTITIAL_TEXT_SIGNATURES:
-        if sig in visible_lower or sig in title_lower:
-            return {
-                "status": "soft_block",
-                "clean": False,
-                "block_reason": f"block_signature:{sig}",
-                "word_count": word_count,
-                "matched_markers": matched_markers,
-                "content_bytes": content_bytes,
-            }
-
-    for sig in INTERSTITIAL_DOM_SIGNATURES:
-        if sig in body_lower:
-            return {
-                "status": "soft_block",
-                "clean": False,
-                "block_reason": f"block_signature:{sig}",
-                "word_count": word_count,
-                "matched_markers": matched_markers,
-                "content_bytes": content_bytes,
-            }
-
-    # Tier 2: Embeddable tokens only trigger soft_block when paired with block-page traits.
     short_page_threshold = max(min_word_count, EMBEDDABLE_MIN_SAFE_WORD_COUNT)
+    matched_tier2_tokens: list[str] = []
+    triggered_tier2_tokens: list[str] = []
     for token in EMBEDDABLE_BLOCK_TOKENS:
         if token in visible_lower or token in body_lower:
+            matched_tier2_tokens.append(token)
             if (
                 token in title_lower
                 or word_count < short_page_threshold
                 or len(matched_markers) == 0
             ):
-                return {
-                    "status": "soft_block",
-                    "clean": False,
-                    "block_reason": f"block_signature:{token}",
-                    "word_count": word_count,
-                    "matched_markers": matched_markers,
-                    "content_bytes": content_bytes,
-                }
+                triggered_tier2_tokens.append(token)
 
-    if word_count < min_word_count:
-        return {
-            "status": "soft_block",
-            "clean": False,
-            "block_reason": "low_word_count",
-            "word_count": word_count,
-            "matched_markers": matched_markers,
-            "content_bytes": content_bytes,
-        }
+    trace = {
+        "min_word_count": min_word_count,
+        "title": title_text,
+        "marker_results": marker_results,
+        "block_signatures_tested": {
+            "tier1_text": list(INTERSTITIAL_TEXT_SIGNATURES),
+            "tier1_dom": list(INTERSTITIAL_DOM_SIGNATURES),
+            "tier2_embeddable": list(EMBEDDABLE_BLOCK_TOKENS),
+        },
+        "block_signatures_matched": {
+            "tier1_text": matched_tier1_text,
+            "tier1_dom": matched_tier1_dom,
+            "tier2_embeddable": matched_tier2_tokens,
+            "tier2_triggered": triggered_tier2_tokens,
+            "short_page_threshold": short_page_threshold,
+        },
+        "checks": {
+            "no_error": not bool(error),
+            "http_200": http_status == 200,
+            "no_tier1_block": len(matched_tier1_text) == 0 and len(matched_tier1_dom) == 0,
+            "no_tier2_block": len(triggered_tier2_tokens) == 0,
+            "meets_min_word_count": word_count >= min_word_count,
+            "has_expected_marker": len(matched_markers) > 0,
+        },
+    }
 
-    if len(matched_markers) == 0:
-        return {
-            "status": "soft_block",
-            "clean": False,
-            "block_reason": "missing_expected_markers",
-            "word_count": word_count,
-            "matched_markers": matched_markers,
-            "content_bytes": content_bytes,
-        }
+    if error:
+        status = "hard_error"
+        clean = False
+        block_reason: str | None = f"error:{error}"
+    elif http_status != 200:
+        status = "hard_error"
+        clean = False
+        block_reason = f"http_status:{http_status}"
+    elif matched_tier1_text:
+        status = "soft_block"
+        clean = False
+        block_reason = f"block_signature:{matched_tier1_text[0]}"
+    elif matched_tier1_dom:
+        status = "soft_block"
+        clean = False
+        block_reason = f"block_signature:{matched_tier1_dom[0]}"
+    elif triggered_tier2_tokens:
+        status = "soft_block"
+        clean = False
+        block_reason = f"block_signature:{triggered_tier2_tokens[0]}"
+    elif word_count < min_word_count:
+        status = "soft_block"
+        clean = False
+        block_reason = "low_word_count"
+    elif len(matched_markers) == 0:
+        status = "soft_block"
+        clean = False
+        block_reason = "missing_expected_markers"
+    else:
+        status = "clean"
+        clean = True
+        block_reason = None
 
     return {
-        "status": "clean",
-        "clean": True,
-        "block_reason": None,
+        "status": status,
+        "clean": clean,
+        "block_reason": block_reason,
         "word_count": word_count,
         "matched_markers": matched_markers,
         "content_bytes": content_bytes,
+        "trace": trace,
+    }
+
+
+def evaluate_response(
+    body: str,
+    http_status: int | None,
+    url_entry: dict,
+    error: str | None = None,
+) -> dict:
+    """Classify an API response into clean, soft_block, or hard_error metadata."""
+    full = evaluate_response_with_trace(
+        body=body,
+        http_status=http_status,
+        url_entry=url_entry,
+        error=error,
+    )
+    return {
+        "status": full["status"],
+        "clean": full["clean"],
+        "block_reason": full["block_reason"],
+        "word_count": full["word_count"],
+        "matched_markers": full["matched_markers"],
+        "content_bytes": full["content_bytes"],
     }

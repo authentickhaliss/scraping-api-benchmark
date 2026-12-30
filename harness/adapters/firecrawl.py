@@ -12,6 +12,7 @@ from harness.adapters.base import (
     BaseAdapter,
     DEFAULT_TIMEOUT_SECONDS,
     format_http_error,
+    redact_headers,
     request_with_connect_retry,
 )
 
@@ -19,6 +20,7 @@ from harness.adapters.base import (
 class FirecrawlAdapter(BaseAdapter):
     name = "firecrawl"
     endpoint = "https://api.firecrawl.dev/v2/scrape"
+    timeout_seconds = DEFAULT_TIMEOUT_SECONDS
 
     def required_env_vars(self) -> tuple[str, ...]:
         return ("FIRECRAWL_API_KEY",)
@@ -30,19 +32,34 @@ class FirecrawlAdapter(BaseAdapter):
             return "js_rendering"
         return "stealth_proxy_with_js"
 
+    def _build_payload(self, url: str) -> dict:
+        # maxAge=0 disables Firecrawl v2's default 2-day cache so benchmark latency
+        # and anti-bot measurements reflect live fetches. Omit deprecated "proxy" so
+        # Firecrawl uses its recommended default "auto" escalation (1 credit flat).
+        return {
+            "url": url,
+            "formats": ["html", "markdown"],
+            "maxAge": 0,
+        }
+
+    def describe_request(self, url_entry: dict) -> dict:
+        return {
+            "method": "POST",
+            "url": self.endpoint,
+            "headers": {
+                "Authorization": "[REDACTED]",
+                "Content-Type": "application/json",
+            },
+            "json": self._build_payload(url_entry["url"]),
+            "timeout_seconds": self.timeout_seconds,
+        }
+
     async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
         tier = url_entry["tier"]
         mode_used = self.select_mode(tier)
         api_key = (os.environ.get("FIRECRAWL_API_KEY") or "").strip()
-
-        # maxAge=0 disables Firecrawl v2's default 2-day cache so benchmark latency
-        # and anti-bot measurements reflect live fetches. Omit deprecated "proxy" so
-        # Firecrawl uses its recommended default "auto" escalation (1 credit flat).
-        payload: dict = {
-            "url": url_entry["url"],
-            "formats": ["html", "markdown"],
-            "maxAge": 0,
-        }
+        payload = self._build_payload(url_entry["url"])
+        request_spec = self.describe_request(url_entry)
 
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -60,6 +77,7 @@ class FirecrawlAdapter(BaseAdapter):
                 timeout=DEFAULT_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
+            resp_headers = redact_headers(resp.headers, (api_key,))
 
             if resp.status_code != 200:
                 return AdapterResult(
@@ -76,6 +94,8 @@ class FirecrawlAdapter(BaseAdapter):
                         resp.text,
                         (api_key,),
                     ),
+                    response_headers=resp_headers,
+                    request_spec=request_spec,
                 )
 
             body_json = resp.json()
@@ -95,6 +115,8 @@ class FirecrawlAdapter(BaseAdapter):
                         str(api_err),
                         (api_key,),
                     ),
+                    response_headers=resp_headers,
+                    request_spec=request_spec,
                 )
 
             data = body_json.get("data") or {}
@@ -116,6 +138,8 @@ class FirecrawlAdapter(BaseAdapter):
                 raw_body=raw_body,
                 mode_used=mode_used,
                 error=None,
+                response_headers=resp_headers,
+                request_spec=request_spec,
             )
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -125,4 +149,5 @@ class FirecrawlAdapter(BaseAdapter):
                 mode_used=mode_used,
                 latency_ms=elapsed_ms,
                 extra_secrets=(api_key,),
+                request_spec=request_spec,
             )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from harness.detector import evaluate_response
+from harness.detector import evaluate_response, evaluate_response_with_trace
 
 SAMPLE_URL_ENTRY = {
     "id": "t1_sample_article",
@@ -794,3 +794,101 @@ def test_local_connect_error_retry_and_no_retry_on_timeout_or_http_error(
     assert http500_attempts == 1
     assert r_500.http_status == 500
     assert r_500.error == "scrapedo_http_500: upstream error"
+
+
+def test_evaluate_response_with_trace_emits_full_decision_trace() -> None:
+    filler = " ".join(f"item{i}" for i in range(30))
+    html = (
+        "<html><head><title>Async Reference</title>"
+        "<script>const hidden = 'Event Loop';</script></head>"
+        f"<body><h1>Asynchronous I/O</h1><p>{filler}</p></body></html>"
+    )
+    traced = evaluate_response_with_trace(
+        body=html,
+        http_status=200,
+        url_entry=SAMPLE_URL_ENTRY,
+    )
+    compact = evaluate_response(
+        body=html,
+        http_status=200,
+        url_entry=SAMPLE_URL_ENTRY,
+    )
+
+    assert set(compact.keys()) == {
+        "status",
+        "clean",
+        "block_reason",
+        "word_count",
+        "matched_markers",
+        "content_bytes",
+    }
+    assert traced["status"] == "clean"
+    assert traced["clean"] is True
+    trace = traced["trace"]
+    assert trace["min_word_count"] == 20
+    assert trace["title"] == "Async Reference"
+    assert "just a moment..." in trace["block_signatures_tested"]["tier1_text"]
+    assert "px-captcha" in trace["block_signatures_tested"]["tier1_dom"]
+    assert "hcaptcha" in trace["block_signatures_tested"]["tier2_embeddable"]
+    assert trace["checks"] == {
+        "no_error": True,
+        "http_200": True,
+        "no_tier1_block": True,
+        "no_tier2_block": True,
+        "meets_min_word_count": True,
+        "has_expected_marker": True,
+    }
+
+    markers_by_name = {m["marker"]: m for m in trace["marker_results"]}
+    assert markers_by_name["Asynchronous I/O"]["matched"] is True
+    assert markers_by_name["Asynchronous I/O"]["in_visible_text"] is True
+    assert isinstance(markers_by_name["Asynchronous I/O"]["visible_byte_offset"], int)
+    assert markers_by_name["Event Loop"]["in_visible_text"] is False
+    assert markers_by_name["Event Loop"]["in_raw_body"] is True
+    assert isinstance(markers_by_name["Event Loop"]["raw_byte_offset"], int)
+
+
+def test_html_and_markdown_same_verdict_on_equivalent_prose() -> None:
+    filler = " ".join(f"token{i}" for i in range(25))
+    html = (
+        "<html><head><title>Async Guide</title></head><body>"
+        f"<h1>Asynchronous I/O</h1><p>The Event Loop schedules coroutines cleanly. {filler}</p>"
+        "</body></html>"
+    )
+    markdown = (
+        "# Asynchronous I/O\n\n"
+        f"The Event Loop schedules coroutines cleanly. {filler}\n"
+    )
+    res_html = evaluate_response(body=html, http_status=200, url_entry=SAMPLE_URL_ENTRY)
+    res_md = evaluate_response(body=markdown, http_status=200, url_entry=SAMPLE_URL_ENTRY)
+
+    assert res_html["status"] == res_md["status"] == "clean"
+    assert res_html["clean"] is res_md["clean"] is True
+    assert res_html["matched_markers"] == res_md["matched_markers"]
+
+
+def test_html_vs_markdown_parity_gap_documented_for_phase_3() -> None:
+    import pytest
+
+    list_entry = {
+        **SAMPLE_URL_ENTRY,
+        "expected_markers": ["Asynchronous I/O"],
+        "min_word_count": 15,
+    }
+    html_list = (
+        "<html><body><h1>Asynchronous I/O</h1><ul>"
+        "<li>one two</li><li>three four</li><li>five six</li>"
+        "<li>seven eight</li><li>nine ten</li></ul></body></html>"
+    )
+    md_list = (
+        "# Asynchronous I/O\n\n"
+        "- one two\n- three four\n- five six\n- seven eight\n- nine ten\n"
+    )
+    res_html = evaluate_response(body=html_list, http_status=200, url_entry=list_entry)
+    res_md = evaluate_response(body=md_list, http_status=200, url_entry=list_entry)
+    if res_html["status"] != res_md["status"]:
+        pytest.xfail(
+            "Phase 0 B5 confirmed bug: Markdown syntax tokens (#, -) inflate word_count "
+            "relative to equivalent HTML; remediated in Phase 3."
+        )
+    assert res_html["status"] == res_md["status"]

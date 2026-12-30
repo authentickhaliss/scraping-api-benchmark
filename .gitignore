@@ -6,8 +6,10 @@
 
 # Scraped artifacts, local scratch runs & logs
 raw_html/
+debug/
 logs/
 results/*_raw_*.json
+results/diagnostic_*.json
 results/smoke_test.json
 results/micro_check.json
 

@@ -25,6 +25,11 @@ _QUERY_SECRET_RE = re.compile(
 )
 _BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9._\-~+/]+=*", re.IGNORECASE)
 _BASIC_RE = re.compile(r"(Basic\s+)[A-Za-z0-9+/]+=*", re.IGNORECASE)
+_COST_HEADER_RE = re.compile(r"credit|cost", re.IGNORECASE)
+_SENSITIVE_KEY_RE = re.compile(
+    r"^(?:api[_-]?key|apikey|api[_-]?token|token|authorization|x-api-key|password|secret)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(slots=True)
@@ -42,6 +47,55 @@ class AdapterResult:
     direct_cost_usd: float | None = None
     error: str | None = None
     reported_credits: float | None = None
+    response_headers: dict[str, str] | None = None
+    request_spec: dict[str, Any] | None = None
+
+
+def redact_headers(
+    headers: Mapping[str, str] | None,
+    secrets: Iterable[str | None] = (),
+) -> dict[str, str]:
+    """Return a plain dict copy of HTTP headers with any credentials redacted."""
+    if not headers:
+        return {}
+    out: dict[str, str] = {}
+    for key, value in headers.items():
+        if _SENSITIVE_KEY_RE.match(key):
+            out[str(key)] = "[REDACTED]"
+        else:
+            out[str(key)] = sanitize_error_message(str(value), secrets)
+    return out
+
+
+def redact_params(
+    params: Mapping[str, Any] | None,
+    secrets: Iterable[str | None] = (),
+) -> dict[str, Any]:
+    """Return a plain dict copy of request params/payload with credential fields redacted."""
+    if not params:
+        return {}
+    out: dict[str, Any] = {}
+    for key, value in params.items():
+        if _SENSITIVE_KEY_RE.match(str(key)):
+            out[str(key)] = "[REDACTED]"
+        elif isinstance(value, Mapping):
+            out[str(key)] = redact_params(value, secrets)
+        elif isinstance(value, str):
+            out[str(key)] = sanitize_error_message(value, secrets)
+        else:
+            out[str(key)] = value
+    return out
+
+
+def extract_cost_headers(headers: Mapping[str, str] | None) -> dict[str, str]:
+    """Extract any response headers whose name matches /credit|cost/i."""
+    if not headers:
+        return {}
+    return {
+        str(k): str(v)
+        for k, v in headers.items()
+        if _COST_HEADER_RE.search(str(k))
+    }
 
 
 def parse_credit_header(raw_value: str | None) -> float | None:
@@ -137,6 +191,7 @@ class BaseAdapter(ABC):
     """Abstract base class for scraping API adapters."""
 
     name: str
+    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
 
     @abstractmethod
     def required_env_vars(self) -> tuple[str, ...]:
@@ -149,6 +204,22 @@ class BaseAdapter(ABC):
     @abstractmethod
     async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
         """Fetch target URL via the provider API and return an AdapterResult."""
+
+    def describe_request(self, url_entry: dict) -> dict[str, Any]:
+        """Return a credential-redacted request specification for dry-run and --save-raw."""
+        return {
+            "method": "GET",
+            "url": url_entry.get("url", ""),
+            "timeout_seconds": self.timeout_seconds,
+        }
+
+    def retry_policy_summary(self) -> dict[str, Any]:
+        """Return the base connect-retry policy metadata for diagnostic display."""
+        return {
+            "max_attempts": len(CONNECT_RETRY_DELAYS) + 1,
+            "delays_seconds": list(CONNECT_RETRY_DELAYS),
+            "retry_on": "httpx.ConnectError",
+        }
 
     def missing_env_vars(self, env: Mapping[str, str] | None = None) -> list[str]:
         """Return required env var names that are unset or empty."""
@@ -175,6 +246,7 @@ class BaseAdapter(ABC):
         latency_ms: float,
         extra_secrets: Iterable[str | None] = (),
         direct_cost_usd: float | None = None,
+        request_spec: dict[str, Any] | None = None,
     ) -> AdapterResult:
         """Convert httpx and runtime errors into a redacted AdapterResult."""
         secrets = [*self._current_secret_values(), *extra_secrets]
@@ -204,4 +276,5 @@ class BaseAdapter(ABC):
             mode_used=mode_used,
             direct_cost_usd=direct_cost_usd,
             error=err_label,
+            request_spec=request_spec or self.describe_request(url_entry),
         )

@@ -12,6 +12,8 @@ from harness.adapters.base import (
     BaseAdapter,
     format_http_error,
     parse_credit_header,
+    redact_headers,
+    redact_params,
     request_with_connect_retry,
 )
 
@@ -22,6 +24,7 @@ SCRAPEDO_TIMEOUT_SECONDS = 150.0
 class ScrapeDoAdapter(BaseAdapter):
     name = "scrapedo"
     endpoint = "https://api.scrape.do/"
+    timeout_seconds = SCRAPEDO_TIMEOUT_SECONDS
 
     def required_env_vars(self) -> tuple[str, ...]:
         return ("SCRAPEDO_API_KEY",)
@@ -47,11 +50,25 @@ class ScrapeDoAdapter(BaseAdapter):
             params["super"] = "true"
         return params
 
+    def describe_request(self, url_entry: dict) -> dict:
+        params = self._build_params(
+            api_key="[REDACTED]",
+            url=url_entry["url"],
+            tier=url_entry["tier"],
+        )
+        return {
+            "method": "GET",
+            "url": self.endpoint,
+            "params": redact_params(params),
+            "timeout_seconds": self.timeout_seconds,
+        }
+
     async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
         tier = url_entry["tier"]
         mode_used = self.select_mode(tier)
         api_key = (os.environ.get("SCRAPEDO_API_KEY") or "").strip()
         params = self._build_params(api_key=api_key, url=url_entry["url"], tier=tier)
+        request_spec = self.describe_request(url_entry)
 
         start = time.perf_counter()
         try:
@@ -63,6 +80,7 @@ class ScrapeDoAdapter(BaseAdapter):
                 timeout=SCRAPEDO_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
+            resp_headers = redact_headers(resp.headers, (api_key,))
 
             target_status = resp.status_code
             raw_body = resp.text if resp.status_code == 200 else ""
@@ -85,6 +103,8 @@ class ScrapeDoAdapter(BaseAdapter):
                 mode_used=mode_used,
                 error=err_msg,
                 reported_credits=reported_credits,
+                response_headers=resp_headers,
+                request_spec=request_spec,
             )
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -94,4 +114,5 @@ class ScrapeDoAdapter(BaseAdapter):
                 mode_used=mode_used,
                 latency_ms=elapsed_ms,
                 extra_secrets=(api_key,),
+                request_spec=request_spec,
             )

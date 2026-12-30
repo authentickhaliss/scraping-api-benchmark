@@ -12,6 +12,8 @@ from harness.adapters.base import (
     BaseAdapter,
     format_http_error,
     parse_credit_header,
+    redact_headers,
+    redact_params,
     request_with_connect_retry,
 )
 
@@ -23,6 +25,7 @@ SCRAPERAPI_TIMEOUT_SECONDS = 75.0
 class ScraperAPIAdapter(BaseAdapter):
     name = "scraperapi"
     endpoint = "https://api.scraperapi.com"
+    timeout_seconds = SCRAPERAPI_TIMEOUT_SECONDS
 
     def required_env_vars(self) -> tuple[str, ...]:
         return ("SCRAPERAPI_API_KEY",)
@@ -52,11 +55,25 @@ class ScraperAPIAdapter(BaseAdapter):
             params["premium"] = "true"
         return params
 
+    def describe_request(self, url_entry: dict) -> dict:
+        params = self._build_params(
+            api_key="[REDACTED]",
+            url=url_entry["url"],
+            tier=url_entry["tier"],
+        )
+        return {
+            "method": "GET",
+            "url": self.endpoint,
+            "params": redact_params(params),
+            "timeout_seconds": self.timeout_seconds,
+        }
+
     async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
         tier = url_entry["tier"]
         mode_used = self.select_mode(tier)
         api_key = (os.environ.get("SCRAPERAPI_API_KEY") or "").strip()
         params = self._build_params(api_key=api_key, url=url_entry["url"], tier=tier)
+        request_spec = self.describe_request(url_entry)
 
         start = time.perf_counter()
         try:
@@ -68,6 +85,7 @@ class ScraperAPIAdapter(BaseAdapter):
                 timeout=SCRAPERAPI_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
+            resp_headers = redact_headers(resp.headers, (api_key,))
 
             sa_status = resp.headers.get("Sa-Status-Code", "").strip()
             if resp.status_code == 200 and sa_status.isdigit():
@@ -94,6 +112,8 @@ class ScraperAPIAdapter(BaseAdapter):
                     else format_http_error(f"scraperapi_http_{resp.status_code}", resp.text, (api_key,))
                 ),
                 reported_credits=reported_credits,
+                response_headers=resp_headers,
+                request_spec=request_spec,
             )
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -103,4 +123,5 @@ class ScraperAPIAdapter(BaseAdapter):
                 mode_used=mode_used,
                 latency_ms=elapsed_ms,
                 extra_secrets=(api_key,),
+                request_spec=request_spec,
             )

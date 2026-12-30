@@ -12,6 +12,7 @@ from harness.adapters.base import (
     BaseAdapter,
     DEFAULT_TIMEOUT_SECONDS,
     format_http_error,
+    redact_headers,
     request_with_connect_retry,
 )
 
@@ -23,6 +24,7 @@ APIFY_ABORT_TIMEOUT_SECONDS = 10.0
 
 class ApifyAdapter(BaseAdapter):
     name = "apify"
+    timeout_seconds = APIFY_WAIT_TIMEOUT_SECONDS
     runs_endpoint = (
         "https://api.apify.com/v2/acts/apify~website-content-crawler/runs?waitForFinish=60"
     )
@@ -46,13 +48,9 @@ class ApifyAdapter(BaseAdapter):
             return "playwright:adaptive"
         return "playwright:firefox"
 
-    async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
-        tier = url_entry["tier"]
-        mode_used = self.select_mode(tier)
-        api_token = (os.environ.get("APIFY_API_TOKEN") or "").strip()
-
+    def _build_actor_input(self, url: str, tier: str) -> dict:
         actor_input: dict = {
-            "startUrls": [{"url": url_entry["url"]}],
+            "startUrls": [{"url": url}],
             "maxCrawlPages": 1,
             "maxCrawlDepth": 0,
             "crawlerType": self._crawler_type_for_tier(tier),
@@ -61,6 +59,28 @@ class ApifyAdapter(BaseAdapter):
         }
         if tier in ("tier_3_ecommerce", "tier_4_antibot"):
             actor_input["proxyConfiguration"] = {"useApifyProxy": True}
+        return actor_input
+
+    def describe_request(self, url_entry: dict) -> dict:
+        return {
+            "method": "POST",
+            "url": self.runs_endpoint,
+            "headers": {
+                "Authorization": "[REDACTED]",
+                "Content-Type": "application/json",
+            },
+            "json": self._build_actor_input(url_entry["url"], url_entry["tier"]),
+            "timeout_seconds": self.timeout_seconds,
+            "poll_timeout_seconds": APIFY_WAIT_TIMEOUT_SECONDS,
+            "abort_timeout_seconds": APIFY_ABORT_TIMEOUT_SECONDS,
+        }
+
+    async def fetch(self, client: httpx.AsyncClient, url_entry: dict) -> AdapterResult:
+        tier = url_entry["tier"]
+        mode_used = self.select_mode(tier)
+        api_token = (os.environ.get("APIFY_API_TOKEN") or "").strip()
+        actor_input = self._build_actor_input(url_entry["url"], tier)
+        request_spec = self.describe_request(url_entry)
 
         headers = {
             "Authorization": f"Bearer {api_token}",
@@ -78,6 +98,7 @@ class ApifyAdapter(BaseAdapter):
                 headers=headers,
                 timeout=APIFY_WAIT_TIMEOUT_SECONDS,
             )
+            run_headers = redact_headers(run_resp.headers, (api_token,))
             if run_resp.status_code not in (200, 201):
                 elapsed_ms = (time.perf_counter() - start) * 1000.0
                 return AdapterResult(
@@ -94,6 +115,8 @@ class ApifyAdapter(BaseAdapter):
                         run_resp.text,
                         (api_token,),
                     ),
+                    response_headers=run_headers,
+                    request_spec=request_spec,
                 )
 
             run_data = (run_resp.json().get("data") or {})
@@ -103,6 +126,7 @@ class ApifyAdapter(BaseAdapter):
             run_id = run_data.get("id")
             run_status = run_data.get("status")
             dataset_id = run_data.get("defaultDatasetId")
+            last_headers = run_headers
 
             if run_status in ("RUNNING", "READY") and run_id:
                 poll_url = f"{self.actor_runs_base}/{run_id}?waitForFinish=60"
@@ -113,6 +137,7 @@ class ApifyAdapter(BaseAdapter):
                     headers={"Authorization": f"Bearer {api_token}"},
                     timeout=APIFY_WAIT_TIMEOUT_SECONDS,
                 )
+                last_headers = redact_headers(poll_resp.headers, (api_token,))
                 if poll_resp.status_code != 200:
                     elapsed_ms = (time.perf_counter() - start) * 1000.0
                     return AdapterResult(
@@ -130,6 +155,8 @@ class ApifyAdapter(BaseAdapter):
                             poll_resp.text,
                             (api_token,),
                         ),
+                        response_headers=last_headers,
+                        request_spec=request_spec,
                     )
                 run_data = (poll_resp.json().get("data") or {})
                 if run_data.get("usageTotalUsd") is not None:
@@ -161,6 +188,8 @@ class ApifyAdapter(BaseAdapter):
                     mode_used=mode_used,
                     direct_cost_usd=direct_cost_usd,
                     error=f"apify_run_status:{run_status}",
+                    response_headers=last_headers,
+                    request_spec=request_spec,
                 )
 
             items_url = f"{self.datasets_base}/{dataset_id}/items"
@@ -173,6 +202,7 @@ class ApifyAdapter(BaseAdapter):
                 timeout=DEFAULT_TIMEOUT_SECONDS,
             )
             elapsed_ms = (time.perf_counter() - start) * 1000.0
+            items_headers = redact_headers(items_resp.headers, (api_token,))
 
             if items_resp.status_code != 200:
                 return AdapterResult(
@@ -190,6 +220,8 @@ class ApifyAdapter(BaseAdapter):
                         items_resp.text,
                         (api_token,),
                     ),
+                    response_headers=items_headers,
+                    request_spec=request_spec,
                 )
 
             items = items_resp.json()
@@ -205,6 +237,8 @@ class ApifyAdapter(BaseAdapter):
                     mode_used=mode_used,
                     direct_cost_usd=direct_cost_usd,
                     error="apify_empty_dataset",
+                    response_headers=items_headers,
+                    request_spec=request_spec,
                 )
 
             first = items[0] or {}
@@ -229,6 +263,8 @@ class ApifyAdapter(BaseAdapter):
                 mode_used=mode_used,
                 direct_cost_usd=direct_cost_usd,
                 error=None,
+                response_headers=items_headers,
+                request_spec=request_spec,
             )
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -239,4 +275,5 @@ class ApifyAdapter(BaseAdapter):
                 latency_ms=elapsed_ms,
                 extra_secrets=(api_token,),
                 direct_cost_usd=direct_cost_usd,
+                request_spec=request_spec,
             )
