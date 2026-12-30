@@ -356,3 +356,434 @@ def test_gitignore_blocks_debug_diagnostic_raw_and_env() -> None:
     gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
     for required in (".env", "debug/", "results/diagnostic_*.json", "results/*_raw_*.json"):
         assert required in gitignore
+
+
+def _make_staged_provider_file(
+    tmp_path: Path,
+    provider: str,
+    urls: list[dict],
+    pricing_rules: dict,
+    *,
+    git_sha: str = "0123456789abcdef0123456789abcdef01234567",
+    harness_version: str = "0.2.0",
+    reported_credits_override: float | None = None,
+    credits_charged_override: float | None = None,
+    drop_url_id: str | None = None,
+    duplicate_url_id: str | None = None,
+    extra_field: tuple[str, str] | None = None,
+) -> Path:
+    uses_credits = provider in {"firecrawl", "scraperapi", "scrapedo", "zenrows"}
+    records: list[dict] = []
+    for entry in urls:
+        if entry["id"] == drop_url_id:
+            continue
+        reported = (
+            reported_credits_override
+            if reported_credits_override is not None
+            else (1.0 if uses_credits else None)
+        )
+        charged = (
+            credits_charged_override
+            if credits_charged_override is not None
+            else reported
+        )
+        rec: dict = {
+            "provider": provider,
+            "url_id": entry["id"],
+            "tier": entry["tier"],
+            "mode_used": "plain_http",
+            "http_status": 200,
+            "status": "clean",
+            "clean": True,
+            "block_reason": None,
+            "latency_ms": 1200.0,
+            "content_bytes": 5000,
+            "word_count": entry["min_word_count"] + 50,
+            "matched_markers": [entry["expected_markers"][0]],
+            "billed": True,
+            "credits_charged": charged,
+            "reported_credits": reported,
+            "cost_usd": 0.001,
+            "error": None,
+            "started_at_utc": "2026-12-30T21:10:00Z",
+            "finished_at_utc": "2026-12-30T21:10:01Z",
+        }
+        if extra_field is not None:
+            rec[extra_field[0]] = extra_field[1]
+        records.append(rec)
+        if entry["id"] == duplicate_url_id:
+            records.append(dict(rec))
+
+    payload = build_results_payload(
+        selected_providers=[provider],
+        selected_urls=urls,
+        run_records=records,
+        pricing_rules=pricing_rules,
+        run_id=f"20261230T21100{list(ADAPTER_REGISTRY.keys()).index(provider)}Z",
+        timestamp_utc="2026-12-30T21:10:05Z",
+        git_sha=git_sha,
+    )
+    payload["harness_version"] = harness_version
+    out = tmp_path / f"diagnostic_run2_{provider}.json"
+    out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return out
+
+
+def test_assemble_run_happy_path_ordering_and_validation_guards(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from harness.assemble_run import (
+        EXPECTED_PROVIDERS,
+        assemble_run,
+        main as assemble_main,
+        scan_payload_for_leaks,
+    )
+    from harness.run import DEFAULT_URLS_PATH
+
+    urls = json.loads(DEFAULT_URLS_PATH.read_text(encoding="utf-8"))["urls"]
+    pricing_rules = json.loads(DEFAULT_PRICING_PATH.read_text(encoding="utf-8"))
+    sha = "abcdef0123456789abcdef0123456789abcdef01"
+
+    staged_dir = tmp_path / "staged"
+    staged_dir.mkdir()
+    files = [
+        _make_staged_provider_file(staged_dir, p, urls, pricing_rules, git_sha=sha)
+        for p in reversed(EXPECTED_PROVIDERS)
+    ]
+
+    output_path = tmp_path / "assembled.json"
+    rc = assemble_main(
+        ["--inputs", str(staged_dir / "diagnostic_run2_*.json"), "--output", str(output_path)]
+    )
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "ASSEMBLE_OK" in out
+
+    assembled = json.loads(output_path.read_text(encoding="utf-8"))
+    assert assembled["harness_version"] == "0.2.0"
+    assert assembled["git_sha"] == sha
+    assert assembled["pricing_basis"] == "entry_paid_plan_with_reported_credits"
+    assert assembled["url_count"] == 25
+    assert len(assembled["providers"]) == 6
+    assert len(assembled["runs"]) == 150
+    assert [p["provider_id"] for p in assembled["providers"]] == list(EXPECTED_PROVIDERS)
+    # URL-major, provider-minor deterministic ordering.
+    expected_order = [(u["id"], p) for u in urls for p in EXPECTED_PROVIDERS]
+    actual_order = [(r["url_id"], r["provider"]) for r in assembled["runs"]]
+    assert actual_order == expected_order
+    assert scan_payload_for_leaks(assembled) == []
+
+    # Reject missing provider.
+    with pytest.raises(ValueError, match="Missing required provider"):
+        assemble_run(input_paths=files[:-1], output_path=tmp_path / "bad1.json")
+
+    # Reject mismatched git_sha.
+    bad_sha_dir = tmp_path / "bad_sha"
+    bad_sha_dir.mkdir()
+    bad_sha_files = [
+        _make_staged_provider_file(
+            bad_sha_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=("1" * 40 if p == "apify" else sha),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="Mismatched git_sha"):
+        assemble_run(input_paths=bad_sha_files, output_path=tmp_path / "bad2.json")
+
+    # Reject wrong harness_version.
+    bad_ver_dir = tmp_path / "bad_ver"
+    bad_ver_dir.mkdir()
+    bad_ver_files = [
+        _make_staged_provider_file(
+            bad_ver_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=sha,
+            harness_version=("0.1.0" if p == "zyte" else "0.2.0"),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="harness_version"):
+        assemble_run(input_paths=bad_ver_files, output_path=tmp_path / "bad3.json")
+
+    # Reject missing URL record.
+    missing_url_dir = tmp_path / "missing_url"
+    missing_url_dir.mkdir()
+    missing_url_files = [
+        _make_staged_provider_file(
+            missing_url_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=sha,
+            drop_url_id=(urls[0]["id"] if p == "firecrawl" else None),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="Missing \\(provider, url_id\\)"):
+        assemble_run(input_paths=missing_url_files, output_path=tmp_path / "bad4.json")
+
+    # Reject duplicate URL record.
+    dup_dir = tmp_path / "dup_url"
+    dup_dir.mkdir()
+    dup_files = [
+        _make_staged_provider_file(
+            dup_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=sha,
+            duplicate_url_id=(urls[0]["id"] if p == "zenrows" else None),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="duplicate record"):
+        assemble_run(input_paths=dup_files, output_path=tmp_path / "bad5.json")
+
+    # Reject credit mismatch.
+    credit_dir = tmp_path / "bad_credit"
+    credit_dir.mkdir()
+    credit_files = [
+        _make_staged_provider_file(
+            credit_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=sha,
+            reported_credits_override=(40.0 if p == "scraperapi" else None),
+            credits_charged_override=(25.0 if p == "scraperapi" else None),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="credit discrepancy"):
+        assemble_run(input_paths=credit_files, output_path=tmp_path / "bad6.json")
+
+    # Reject raw HTML key and secret substring leaks.
+    leak_key_dir = tmp_path / "leak_key"
+    leak_key_dir.mkdir()
+    leak_key_files = [
+        _make_staged_provider_file(
+            leak_key_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=sha,
+            extra_field=(("raw_body", "hello") if p == "scrapedo" else None),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="Leak scan failed"):
+        assemble_run(input_paths=leak_key_files, output_path=tmp_path / "bad7.json")
+
+    leak_secret_dir = tmp_path / "leak_secret"
+    leak_secret_dir.mkdir()
+    leak_secret_files = [
+        _make_staged_provider_file(
+            leak_secret_dir,
+            p,
+            urls,
+            pricing_rules,
+            git_sha=sha,
+            extra_field=(("error", "Authorization: Bearer supersecret") if p == "firecrawl" else None),
+        )
+        for p in EXPECTED_PROVIDERS
+    ]
+    with pytest.raises(ValueError, match="Leak scan failed"):
+        assemble_run(input_paths=leak_secret_files, output_path=tmp_path / "bad8.json")
+
+
+def test_triage_raw_directory_classifies_all_buckets(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from harness.assemble_run import main as assemble_main, triage_raw_directory
+
+    raw_root = tmp_path / "debug" / "run2"
+
+    def _write_raw(rel: str, payload: dict) -> None:
+        target = raw_root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(payload), encoding="utf-8")
+
+    # Clean record (not flagged).
+    _write_raw(
+        "firecrawl/r1/firecrawl__t1_01_wikipedia.json",
+        {
+            "provider": "firecrawl",
+            "url_id": "t1_01_wikipedia",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": 1.0,
+            "validator_trace": {
+                "status": "clean",
+                "block_reason": None,
+                "word_count": 800,
+                "matched_markers": ["Web scraping"],
+                "trace": {"min_word_count": 500, "block_signatures_matched": {}},
+            },
+        },
+    )
+    # Auto-clear 1: genuine active block signature + low word count.
+    _write_raw(
+        "apify/r1/apify__t4_06_walmart_category.json",
+        {
+            "provider": "apify",
+            "url_id": "t4_06_walmart_category",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": None,
+            "validator_trace": {
+                "status": "soft_block",
+                "block_reason": "block_signature:px-captcha",
+                "word_count": 15,
+                "matched_markers": [],
+                "trace": {
+                    "min_word_count": 200,
+                    "block_signatures_matched": {
+                        "tier1_text": [],
+                        "tier1_dom": ["px-captcha"],
+                        "tier2_triggered": [],
+                    },
+                },
+            },
+        },
+    )
+    # Auto-clear 2: genuine HTTP error with reported_credits == 0.
+    _write_raw(
+        "zenrows/r1/zenrows__t4_03_g2_category.json",
+        {
+            "provider": "zenrows",
+            "url_id": "t4_03_g2_category",
+            "http_status": 422,
+            "error": None,
+            "reported_credits": 0.0,
+            "validator_trace": {
+                "status": "hard_error",
+                "block_reason": "http_status:422",
+                "word_count": 0,
+                "matched_markers": [],
+                "trace": {"min_word_count": 200, "block_signatures_matched": {}},
+            },
+        },
+    )
+    # Flagged 1: high word count + missing_expected_markers.
+    _write_raw(
+        "zyte/r1/zyte__t3_03_ikea_desks.json",
+        {
+            "provider": "zyte",
+            "url_id": "t3_03_ikea_desks",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": None,
+            "validator_trace": {
+                "status": "soft_block",
+                "block_reason": "missing_expected_markers",
+                "word_count": 450,
+                "matched_markers": [],
+                "trace": {"min_word_count": 200, "block_signatures_matched": {}},
+            },
+        },
+    )
+    # Flagged 2: matched markers > 0 yet soft_block.
+    _write_raw(
+        "firecrawl/r1/firecrawl__t4_05_zillow_austin.json",
+        {
+            "provider": "firecrawl",
+            "url_id": "t4_05_zillow_austin",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": 1.0,
+            "validator_trace": {
+                "status": "soft_block",
+                "block_reason": "block_signature:datadome",
+                "word_count": 300,
+                "matched_markers": ["Austin"],
+                "trace": {
+                    "min_word_count": 200,
+                    "block_signatures_matched": {
+                        "tier1_text": [],
+                        "tier1_dom": [],
+                        "tier2_triggered": ["datadome"],
+                    },
+                },
+            },
+        },
+    )
+    # Flagged 3: near-threshold word count (0.5 * min <= words < min).
+    _write_raw(
+        "apify/r1/apify__t3_02_dell_monitors.json",
+        {
+            "provider": "apify",
+            "url_id": "t3_02_dell_monitors",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": None,
+            "validator_trace": {
+                "status": "soft_block",
+                "block_reason": "low_word_count",
+                "word_count": 150,
+                "matched_markers": [],
+                "trace": {"min_word_count": 200, "block_signatures_matched": {}},
+            },
+        },
+    )
+    # Flagged 4: soft_block on new URL.
+    _write_raw(
+        "scrapedo/r1/scrapedo__t2_01_crates_serde.json",
+        {
+            "provider": "scrapedo",
+            "url_id": "t2_01_crates_serde",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": 5.0,
+            "validator_trace": {
+                "status": "soft_block",
+                "block_reason": "low_word_count",
+                "word_count": 10,
+                "matched_markers": [],
+                "trace": {"min_word_count": 100, "block_signatures_matched": {}},
+            },
+        },
+    )
+    # Flagged 5: HTTP 200 missing reported_credits on credit-header provider.
+    _write_raw(
+        "scraperapi/r1/scraperapi__t1_01_wikipedia.json",
+        {
+            "provider": "scraperapi",
+            "url_id": "t1_01_wikipedia",
+            "http_status": 200,
+            "error": None,
+            "reported_credits": None,
+            "validator_trace": {
+                "status": "clean",
+                "block_reason": None,
+                "word_count": 800,
+                "matched_markers": ["Web scraping"],
+                "trace": {"min_word_count": 500, "block_signatures_matched": {}},
+            },
+        },
+    )
+
+    report = triage_raw_directory(raw_root)
+    assert report["total_files"] == 8
+    assert report["counts"] == {
+        "clean": 1,
+        "auto_clear_block": 1,
+        "auto_clear_error": 1,
+        "flagged": 5,
+    }
+
+    rc = assemble_main(["--triage-raw", str(raw_root)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "flagged=5" in out
+    assert "high_word_count_missing_expected_markers" in out
+    assert "soft_block_with_matched_markers" in out
+    assert "near_threshold_word_count" in out
+    assert "new_url_soft_block" in out
+    assert "http_200_missing_reported_credits" in out
