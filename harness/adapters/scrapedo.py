@@ -17,8 +17,8 @@ from harness.adapters.base import (
     request_with_connect_retry,
 )
 
-# Generous client timeout for headless rendering and residential/mobile proxy retries.
-SCRAPEDO_TIMEOUT_SECONDS = 150.0
+# Uniform 180s client timeout across all HTTP adapters (exceeds Scrape.do's 120s max server timeout).
+SCRAPEDO_TIMEOUT_SECONDS = 180.0
 
 
 class ScrapeDoAdapter(BaseAdapter):

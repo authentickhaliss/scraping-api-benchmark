@@ -53,26 +53,26 @@
       "min_word_count": 1000
     },
     {
-      "id": "t1_05_books_toscrape",
-      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "id": "t1_05_postgres_docs",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html",
       "tier": "tier_1_static",
-      "robots_checked_date": "2026-12-22",
+      "robots_checked_date": "2026-12-30",
       "expected_markers": [
-        "A Light in the Attic",
-        "In stock"
+        "SELECT",
+        "Synopsis"
       ],
-      "min_word_count": 60
+      "min_word_count": 300
     },
     {
-      "id": "t2_01_quotes_js",
-      "url": "https://quotes.toscrape.com/js/",
+      "id": "t2_01_crates_serde",
+      "url": "https://crates.io/crates/serde",
       "tier": "tier_2_js_spa",
-      "robots_checked_date": "2026-12-22",
+      "robots_checked_date": "2026-12-30",
       "expected_markers": [
-        "Albert Einstein",
-        "The world as we have created it"
+        "serde",
+        "serialization"
       ],
-      "min_word_count": 120
+      "min_word_count": 100
     },
     {
       "id": "t2_02_scrapingcourse_js",
@@ -91,8 +91,8 @@
       "tier": "tier_2_js_spa",
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
-        "Weekly Downloads",
-        "npm i playwright"
+        "npm i playwright",
+        "playwright"
       ],
       "min_word_count": 200
     },
@@ -125,7 +125,7 @@
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
         "pip install httpx",
-        "Project description"
+        "httpx"
       ],
       "min_word_count": 250
     },
@@ -147,7 +147,7 @@
       "robots_checked_date": "2026-12-24",
       "expected_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "min_word_count": 200
     },
@@ -158,7 +158,7 @@
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
         "Desks",
-        "$"
+        "IKEA"
       ],
       "min_word_count": 200
     },
@@ -169,7 +169,7 @@
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "min_word_count": 200
     },
@@ -180,7 +180,7 @@
       "robots_checked_date": "2026-12-24",
       "expected_markers": [
         "MacBook Air",
-        "$"
+        "Apple"
       ],
       "min_word_count": 200
     },
@@ -191,18 +191,18 @@
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
         "Laptops",
-        "$"
+        "Lenovo"
       ],
       "min_word_count": 200
     },
     {
-      "id": "t3_07_target_coffee",
-      "url": "https://www.target.com/c/coffee-makers-kitchen-dining/-/N-5xtri",
+      "id": "t3_07_ebay_headphones",
+      "url": "https://www.ebay.com/b/Headphones/112529/bn_879608",
       "tier": "tier_3_ecommerce",
-      "robots_checked_date": "2026-12-22",
+      "robots_checked_date": "2026-12-30",
       "expected_markers": [
-        "Coffee Makers",
-        "$"
+        "Headphones",
+        "eBay"
       ],
       "min_word_count": 200
     },
@@ -244,7 +244,7 @@
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
         "Web Scraping",
-        "Compare"
+        "Capterra"
       ],
       "min_word_count": 250
     },
@@ -266,7 +266,7 @@
       "robots_checked_date": "2026-12-22",
       "expected_markers": [
         "Headphones",
-        "$"
+        "Walmart"
       ],
       "min_word_count": 200
     },

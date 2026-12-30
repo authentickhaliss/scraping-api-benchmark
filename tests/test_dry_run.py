@@ -126,6 +126,10 @@ def test_serialized_results_strip_all_raw_html_and_secrets() -> None:
     )
     serialized = json.dumps(payload)
 
+    assert "git_sha" in payload
+    assert payload["pricing_basis"] == "entry_paid_plan_with_reported_credits"
+    assert payload["harness_version"] == "0.2.0"
+
     forbidden_keys = {"raw_body", "html", "markdown", "body", "page_text"}
     assert forbidden_keys.isdisjoint(record.keys())
     assert "UNIQUE_NEVER_PERSIST_HTML_PAYLOAD" not in serialized
@@ -174,9 +178,6 @@ def test_dry_run_prints_modeled_credits_usd_timeouts_and_redacts_secrets(
     assert "DRY_RUN_OK" in captured.out
     assert "modeled_credits=" in captured.out
     assert "modeled_usd=$" in captured.out
-    assert "timeout=45s" in captured.out
-    assert "timeout=75s" in captured.out
-    assert "timeout=150s" in captured.out
     assert "timeout=180s" in captured.out
     assert "retry=3x(1.5, 3.0)s(httpx.ConnectError)" in captured.out
     assert "[REDACTED]" in captured.out

@@ -17,9 +17,9 @@ from harness.adapters.base import (
     request_with_connect_retry,
 )
 
-# ScraperAPI retries internally for up to 70s and bills client-cancelled requests
-# closed before 70s, so use a 75s client timeout.
-SCRAPERAPI_TIMEOUT_SECONDS = 75.0
+# Uniform 180s client timeout (exceeds ScraperAPI's 70s internal retry window
+# so client cancellations never trigger premature billing).
+SCRAPERAPI_TIMEOUT_SECONDS = 180.0
 
 
 class ScraperAPIAdapter(BaseAdapter):

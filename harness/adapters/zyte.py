@@ -16,8 +16,8 @@ from harness.adapters.base import (
     request_with_connect_retry,
 )
 
-# Zyte browserHtml rendering + anti-bot solving on Tiers 2-4 regularly exceeds 45s.
-ZYTE_TIMEOUT_SECONDS = 150.0
+# Uniform 180s client timeout across all HTTP adapters (accommodates long T4 anti-bot retries).
+ZYTE_TIMEOUT_SECONDS = 180.0
 
 
 class ZyteAdapter(BaseAdapter):

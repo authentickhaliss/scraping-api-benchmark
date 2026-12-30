@@ -16,15 +16,16 @@ from harness.adapters.base import (
     request_with_connect_retry,
 )
 
-# Apify allows waitForFinish up to 60s; keep httpx read timeout >= 75s so the client
-# does not disconnect before Apify's synchronous wait window completes.
+# Apify allows waitForFinish up to 60s per call; allow 3 wait calls (180s total
+# Actor wall budget) to match the uniform 180s HTTP timeout across all adapters.
 APIFY_WAIT_TIMEOUT_SECONDS = 75.0
+APIFY_MAX_WAIT_CALLS = 3
 APIFY_ABORT_TIMEOUT_SECONDS = 10.0
 
 
 class ApifyAdapter(BaseAdapter):
     name = "apify"
-    timeout_seconds = APIFY_WAIT_TIMEOUT_SECONDS
+    timeout_seconds = DEFAULT_TIMEOUT_SECONDS
     runs_endpoint = (
         "https://api.apify.com/v2/acts/apify~website-content-crawler/runs?waitForFinish=60"
     )
@@ -44,18 +45,23 @@ class ApifyAdapter(BaseAdapter):
     def _crawler_type_for_tier(self, tier: str) -> str:
         if tier == "tier_1_static":
             return "cheerio"
-        if tier == "tier_2_js_spa":
-            return "playwright:adaptive"
+        # Use explicit Playwright on T2–T4 so JS/SPAs are always rendered rather
+        # than relying on playwright:adaptive heuristics.
         return "playwright:firefox"
 
     def _build_actor_input(self, url: str, tier: str) -> dict:
+        # htmlTransformer="none" + removeElementsCssSelector="" disables Readability
+        # boilerplate stripping so Apify returns untransformed HTML matching the
+        # raw-DOM baseline evaluated across all 6 adapters.
         actor_input: dict = {
             "startUrls": [{"url": url}],
             "maxCrawlPages": 1,
             "maxCrawlDepth": 0,
             "crawlerType": self._crawler_type_for_tier(tier),
+            "htmlTransformer": "none",
+            "removeElementsCssSelector": "",
             "saveHtml": True,
-            "saveMarkdown": True,
+            "saveMarkdown": False,
         }
         if tier in ("tier_3_ecommerce", "tier_4_antibot"):
             actor_input["proxyConfiguration"] = {"useApifyProxy": True}
@@ -128,7 +134,9 @@ class ApifyAdapter(BaseAdapter):
             dataset_id = run_data.get("defaultDatasetId")
             last_headers = run_headers
 
-            if run_status in ("RUNNING", "READY") and run_id:
+            wait_calls = 1
+            while run_status in ("RUNNING", "READY") and run_id and wait_calls < APIFY_MAX_WAIT_CALLS:
+                wait_calls += 1
                 poll_url = f"{self.actor_runs_base}/{run_id}?waitForFinish=60"
                 poll_resp = await request_with_connect_retry(
                     client,
@@ -244,12 +252,7 @@ class ApifyAdapter(BaseAdapter):
             first = items[0] or {}
             crawl_info = first.get("crawl") or {}
             target_status = int(crawl_info.get("httpStatusCode") or 200)
-            raw_body = (
-                first.get("html")
-                or first.get("markdown")
-                or first.get("text")
-                or ""
-            )
+            raw_body = first.get("html") or first.get("text") or ""
             content_bytes = len(raw_body.encode("utf-8", errors="replace"))
 
             return AdapterResult(

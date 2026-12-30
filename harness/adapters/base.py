@@ -15,7 +15,10 @@ import urllib.parse
 
 import httpx
 
-DEFAULT_TIMEOUT_SECONDS = 45.0
+# Uniform 180s client timeout across all HTTP adapters satisfies every vendor's
+# documented minimum (including ZenRows >=180s and ScraperAPI >=70s) without
+# prematurely aborting slow anti-bot retries asymmetrically.
+DEFAULT_TIMEOUT_SECONDS = 180.0
 CONNECT_RETRY_DELAYS: tuple[float, ...] = (1.5, 3.0)
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 

@@ -47,6 +47,17 @@ Running the harness with `--dry-run`:
 2. Validates that `harness/urls.json` and `harness/pricing_rules.json` parse as valid JSON.
 3. Asserts that every URL entry contains all required fields (`id`, `url`, `tier`, `robots_checked_date`, `expected_markers`, `min_word_count`) with valid types and non-empty markers.
 4. Asserts that every configured provider adapter has a matching pricing definition in `harness/pricing_rules.json`.
+5. Prints per-provider and per-attempt modeled credits & USD, adapter timeout & retry policy, redacted request specs, and resolved output path.
+
+---
+
+## Harness v0.2.0 Parity & Execution Policy
+
+- **Raw-DOM HTML parity:** All 6 adapters return untransformed post-render DOM HTML (`Firecrawl` requests `formats: ["rawHtml"]`; `Apify` sets `htmlTransformer: "none"`, `removeElementsCssSelector: ""`, `saveHtml: true`, `saveMarkdown: false`, and uses `playwright:firefox` on Tiers 2–4).
+- **Uniform timeout:** All 6 adapters enforce a uniform `180s` client timeout (Apify allows up to `3 × 60s` `waitForFinish` windows before `/abort`).
+- **Concurrency:** Global `asyncio.Semaphore(3)` paired with a per-provider `asyncio.Semaphore(2)` (`--per-provider-concurrency`, default `2`) to respect provider free-tier concurrency ceilings.
+- **Header-first credit billing:** `pricing.py` prefers live per-request `reported_credits` headers (`sa-credit-cost`, `Scrape.do-Request-Cost`, `X-Request-Credits`) when present and falls back to documented `credit_multipliers` only when absent.
+- **Diagnostic mode & clobber guard:** Filtered runs (`--provider`, `--tier`, `--url`, `--only-failed`, `--limit`) default to `results/diagnostic_<timestamp>.json` and refuse to overwrite `results/results.json` unless both `--write-results` and explicit `--output` are passed. Optional `--save-raw debug/` writes git-ignored raw payloads, response headers, and full validator decision traces.
 
 ---
 
@@ -57,9 +68,9 @@ Many targets return HTTP `200 OK` while serving a bot challenge, CAPTCHA interst
 ### 1. `clean` (`clean: true`)
 A response is marked `clean: true` **ONLY IF ALL** of the following hold:
 - `http_status == 200`
-- `word_count >= min_word_count`
-- At least one string in `expected_markers` matches the response body
-- **Zero** known block signatures match, including:
+- `word_count >= min_word_count` (computed on visible text after stripping `<script>`, `<style>`, `<noscript>`, with Markdown syntax normalization if non-HTML text is supplied)
+- At least one string in `expected_markers` matches **visible text** (case-insensitive, whitespace-normalized; never unexecuted `<script>` or `<head>` markup)
+- **Zero** known block signatures match (active non-ignored DOM tags/attributes and visible text; dormant `<style>`/`<script>` strings are excluded from DOM signature checks), including:
   - Cloudflare challenge markers (`"Just a moment..."`, `cf-browser-verification`, `/cdn-cgi/challenge-platform/`)
   - CAPTCHA interstitials (reCAPTCHA, hCaptcha, Turnstile, DataDome, PerimeterX challenge frames)
   - Generic WAF denial text (`"Access Denied"`, `"Request blocked"`, `"Pardon Our Interruption"`, `"Verify you are human"`)
@@ -94,9 +105,11 @@ Raw HTML or scraped text is **never** written to `results/results.json`. Only pe
 
 ```json
 {
-  "run_id": "20261222T160000Z",
-  "timestamp_utc": "2026-12-22T16:00:00Z",
-  "harness_version": "0.1.0",
+  "run_id": "20261230T010000Z",
+  "timestamp_utc": "2026-12-30T01:00:00Z",
+  "harness_version": "0.2.0",
+  "git_sha": "0000000000000000000000000000000000000000",
+  "pricing_basis": "entry_paid_plan_with_reported_credits",
   "url_count": 25,
   "providers": [
     {
@@ -133,10 +146,12 @@ Raw HTML or scraped text is **never** written to `results/results.json`. Only pe
         "You bypassed the Cloudflare challenge"
       ],
       "billed": true,
-      "credits_charged": 5.0,
+      "credits_charged": 1.0,
       "reported_credits": null,
-      "cost_usd": 0.019,
-      "error": null
+      "cost_usd": 0.0012667,
+      "error": null,
+      "started_at_utc": "2026-12-30T01:00:00Z",
+      "finished_at_utc": "2026-12-30T01:00:03Z"
     }
   ]
 }

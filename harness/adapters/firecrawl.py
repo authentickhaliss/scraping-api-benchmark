@@ -34,11 +34,12 @@ class FirecrawlAdapter(BaseAdapter):
 
     def _build_payload(self, url: str) -> dict:
         # maxAge=0 disables Firecrawl v2's default 2-day cache so benchmark latency
-        # and anti-bot measurements reflect live fetches. Omit deprecated "proxy" so
-        # Firecrawl uses its recommended default "auto" escalation (1 credit flat).
+        # and anti-bot measurements reflect live fetches. Request rawHtml (unstripped
+        # post-render DOM) for format parity with all other adapters, and omit
+        # deprecated "proxy" so Firecrawl uses its default "auto" escalation (1 credit).
         return {
             "url": url,
-            "formats": ["html", "markdown"],
+            "formats": ["rawHtml"],
             "maxAge": 0,
         }
 
@@ -125,7 +126,7 @@ class FirecrawlAdapter(BaseAdapter):
             target_status = (
                 int(raw_target_status) if raw_target_status is not None else 200
             )
-            raw_body = data.get("html") or data.get("markdown") or ""
+            raw_body = data.get("rawHtml") or data.get("html") or ""
             content_bytes = len(raw_body.encode("utf-8", errors="replace"))
 
             return AdapterResult(

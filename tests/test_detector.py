@@ -233,7 +233,7 @@ def test_firecrawl_v2_inner_403_status_layer_and_410_unbilled(monkeypatch) -> No
     assert len(captured_requests) == 2
     assert captured_requests[0][0] == "https://api.firecrawl.dev/v2/scrape"
     assert captured_requests[0][1]["maxAge"] == 0
-    assert captured_requests[0][1]["formats"] == ["html", "markdown"]
+    assert captured_requests[0][1]["formats"] == ["rawHtml"]
     assert "proxy" not in captured_requests[0][1]
     assert captured_requests[1][0] == "https://api.firecrawl.dev/v2/scrape"
     assert captured_requests[1][1]["maxAge"] == 0
@@ -318,14 +318,14 @@ def test_scrapedo_params_and_zenrows_timeout(monkeypatch) -> None:
 
     asyncio.run(_run())
 
-    assert SCRAPEDO_TIMEOUT_SECONDS == 150.0
+    assert SCRAPEDO_TIMEOUT_SECONDS == 180.0
     assert len(sd_requests) == 1
     req = sd_requests[0]
     assert str(req.url).startswith("https://api.scrape.do/")
     assert req.url.params.get("token") == "sd-test-secret"
     assert req.url.params.get("render") == "true"
     assert req.url.params.get("super") == "true"
-    assert req.extensions.get("timeout", {}).get("read") == 150.0
+    assert req.extensions.get("timeout", {}).get("read") == 180.0
 
     assert ZENROWS_TIMEOUT_SECONDS == 180.0
     assert len(zr_requests) == 1
@@ -547,8 +547,8 @@ def test_scrapedo_zyte_150s_timeout_apify_abort_and_error_snippets(
     from harness.adapters.zyte import ZYTE_TIMEOUT_SECONDS, ZyteAdapter
     from harness.pricing import calculate_attempt_cost
 
-    assert SCRAPEDO_TIMEOUT_SECONDS == 150.0
-    assert ZYTE_TIMEOUT_SECONDS == 150.0
+    assert SCRAPEDO_TIMEOUT_SECONDS == 180.0
+    assert ZYTE_TIMEOUT_SECONDS == 180.0
     assert APIFY_ABORT_TIMEOUT_SECONDS == 10.0
 
     pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
@@ -591,7 +591,7 @@ def test_scrapedo_zyte_150s_timeout_apify_abort_and_error_snippets(
             return r_200, r_404
 
     res_200, res_404 = asyncio.run(_run_sd())
-    assert sd_calls[0].extensions.get("timeout", {}).get("read") == 150.0
+    assert sd_calls[0].extensions.get("timeout", {}).get("read") == 180.0
     assert res_200.http_status == 200
     assert res_200.reported_credits == pytest.approx(25.0)
     ev_200 = evaluate_response(res_200.raw_body, res_200.http_status, t3_entry)
@@ -625,15 +625,20 @@ def test_scrapedo_zyte_150s_timeout_apify_abort_and_error_snippets(
 
     zyte_res = asyncio.run(_run_zyte())
     assert zyte_res.http_status == 200
-    assert zyte_calls[0].extensions.get("timeout", {}).get("read") == 150.0
+    assert zyte_calls[0].extensions.get("timeout", {}).get("read") == 180.0
 
-    # 3. Apify sends best-effort POST /v2/actor-runs/{run_id}/abort when still RUNNING after poll.
+    # 3. Apify sends best-effort POST /v2/actor-runs/{run_id}/abort when still RUNNING after 3 wait windows (180s).
     monkeypatch.setenv("APIFY_API_TOKEN", "apify-secret-xyz")
     apify_calls: list[httpx.Request] = []
 
     def apify_still_running_handler(request: httpx.Request) -> httpx.Response:
         apify_calls.append(request)
         if request.method == "POST" and "/acts/" in str(request.url):
+            actor_body = json.loads(request.content.decode("utf-8"))
+            assert actor_body["htmlTransformer"] == "none"
+            assert actor_body["removeElementsCssSelector"] == ""
+            assert actor_body["saveHtml"] is True
+            assert actor_body["saveMarkdown"] is False
             return httpx.Response(
                 status_code=201,
                 json={"data": {"id": "run_zombie_1", "status": "RUNNING", "usageTotalUsd": 0.002}},
@@ -654,8 +659,8 @@ def test_scrapedo_zyte_150s_timeout_apify_abort_and_error_snippets(
             return await ApifyAdapter().fetch(client, t3_entry)
 
     zombie_res = asyncio.run(_run_apify_zombie())
-    assert len(apify_calls) == 3
-    abort_req = apify_calls[2]
+    assert len(apify_calls) == 4
+    abort_req = apify_calls[3]
     assert abort_req.method == "POST"
     assert str(abort_req.url) == "https://api.apify.com/v2/actor-runs/run_zombie_1/abort"
     assert abort_req.headers.get("Authorization") == "Bearer apify-secret-xyz"

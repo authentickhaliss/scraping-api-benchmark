@@ -39,7 +39,7 @@ No provider has paid for inclusion, placement, or ranking. Any affiliate links o
    ```bash
    python -m harness.run --output results/results.json
    ```
-   Optional flags: `--providers firecrawl,scraperapi,...` (subset of adapters), `--limit N` (first `N` URLs), `--concurrency N` (default `3`).
+   Optional flags: `--provider`/`--providers firecrawl,scraperapi,...`, `--tier t1|t2|t3|t4`, `--url <url_id>`, `--only-failed [results/results.json]`, `--limit N`, `--concurrency N` (default `3`), `--per-provider-concurrency N` (default `2`), `--save-raw debug/`. Filtered diagnostic runs default to `results/diagnostic_<timestamp>.json` and never overwrite `results/results.json` unless `--write-results` and explicit `--output` are passed.
 
 ## Methodology & Schema
 

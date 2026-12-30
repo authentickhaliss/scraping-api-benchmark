@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 
 from dotenv import load_dotenv
@@ -299,10 +300,32 @@ def write_raw_diagnostic_artifact(
     return out_file
 
 
+def resolve_git_sha(repo_root: Path = REPO_ROOT) -> str | None:
+    """Return the current 40-char git HEAD commit SHA, or None if unavailable."""
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        sha = proc.stdout.strip()
+        if proc.returncode == 0 and len(sha) == 40:
+            return sha
+    except Exception:
+        pass
+    return None
+
+
 def build_run_record(
     adapter_result: AdapterResult,
     evaluation: dict,
     cost_info: dict,
+    *,
+    started_at_utc: str | None = None,
+    finished_at_utc: str | None = None,
 ) -> dict:
     """Serialize a single attempt into metadata-only output (raw_body stripped)."""
     content_bytes = (
@@ -310,7 +333,7 @@ def build_run_record(
         if adapter_result.content_bytes > 0
         else evaluation["content_bytes"]
     )
-    return {
+    record: dict = {
         "provider": adapter_result.provider,
         "url_id": adapter_result.url_id,
         "tier": adapter_result.tier,
@@ -329,6 +352,11 @@ def build_run_record(
         "cost_usd": cost_info["cost_usd"],
         "error": adapter_result.error,
     }
+    if started_at_utc is not None:
+        record["started_at_utc"] = started_at_utc
+    if finished_at_utc is not None:
+        record["finished_at_utc"] = finished_at_utc
+    return record
 
 
 def build_results_payload(
@@ -338,11 +366,13 @@ def build_results_payload(
     pricing_rules: dict,
     run_id: str | None = None,
     timestamp_utc: str | None = None,
+    git_sha: str | None = None,
 ) -> dict:
     """Construct the canonical SPEC.md results/results.json payload."""
     now = datetime.now(timezone.utc)
     ts = timestamp_utc or now.strftime("%Y-%m-%dT%H:%M:%SZ")
     rid = run_id or now.strftime("%Y%m%dT%H%M%SZ")
+    resolved_sha = git_sha if git_sha is not None else resolve_git_sha()
 
     providers_cfg = pricing_rules.get("providers", {})
     provider_summaries: list[dict] = []
@@ -362,6 +392,8 @@ def build_results_payload(
         "run_id": rid,
         "timestamp_utc": ts,
         "harness_version": __version__,
+        "git_sha": resolved_sha,
+        "pricing_basis": "entry_paid_plan_with_reported_credits",
         "url_count": len(selected_urls),
         "providers": provider_summaries,
         "runs": run_records,
@@ -372,43 +404,61 @@ async def _execute_live_benchmark(
     attempt_plan: list[tuple[str, dict]],
     pricing_rules: dict,
     concurrency: int,
+    per_provider_concurrency: int,
     run_id: str,
     save_raw_dir: Path | None = None,
 ) -> list[dict]:
-    semaphore = asyncio.Semaphore(concurrency)
+    global_sem = asyncio.Semaphore(concurrency)
+    provider_sems: dict[str, asyncio.Semaphore] = {}
+
+    def _provider_sem(provider_name: str) -> asyncio.Semaphore:
+        sem = provider_sems.get(provider_name)
+        if sem is None:
+            sem = asyncio.Semaphore(per_provider_concurrency)
+            provider_sems[provider_name] = sem
+        return sem
 
     async def _run_one(
         client: httpx.AsyncClient,
         adapter: BaseAdapter,
         url_entry: dict,
     ) -> dict:
-        async with semaphore:
-            adapter_result = await adapter.fetch(client, url_entry)
-            evaluation = evaluate_response_with_trace(
-                body=adapter_result.raw_body,
-                http_status=adapter_result.http_status,
-                url_entry=url_entry,
-                error=adapter_result.error,
-            )
-            cost_info = calculate_attempt_cost(
-                provider=adapter.name,
-                mode=adapter_result.mode_used,
-                http_status=adapter_result.http_status,
-                clean=evaluation["clean"],
-                pricing_rules=pricing_rules,
-                direct_cost_usd=adapter_result.direct_cost_usd,
-                tier=url_entry["tier"],
-                reported_credits=adapter_result.reported_credits,
-            )
-            if save_raw_dir is not None:
-                write_raw_diagnostic_artifact(
-                    save_raw_dir=save_raw_dir,
-                    run_id=run_id,
-                    adapter_result=adapter_result,
-                    evaluation_with_trace=evaluation,
-                    cost_info=cost_info,
+        async with _provider_sem(adapter.name):
+            async with global_sem:
+                started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                adapter_result = await adapter.fetch(client, url_entry)
+                finished_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                evaluation = evaluate_response_with_trace(
+                    body=adapter_result.raw_body,
+                    http_status=adapter_result.http_status,
+                    url_entry=url_entry,
+                    error=adapter_result.error,
                 )
-            return build_run_record(adapter_result, evaluation, cost_info)
+                cost_info = calculate_attempt_cost(
+                    provider=adapter.name,
+                    mode=adapter_result.mode_used,
+                    http_status=adapter_result.http_status,
+                    clean=evaluation["clean"],
+                    pricing_rules=pricing_rules,
+                    direct_cost_usd=adapter_result.direct_cost_usd,
+                    tier=url_entry["tier"],
+                    reported_credits=adapter_result.reported_credits,
+                )
+                if save_raw_dir is not None:
+                    write_raw_diagnostic_artifact(
+                        save_raw_dir=save_raw_dir,
+                        run_id=run_id,
+                        adapter_result=adapter_result,
+                        evaluation_with_trace=evaluation,
+                        cost_info=cost_info,
+                    )
+                return build_run_record(
+                    adapter_result,
+                    evaluation,
+                    cost_info,
+                    started_at_utc=started_at,
+                    finished_at_utc=finished_at,
+                )
 
     async with httpx.AsyncClient(follow_redirects=True) as client:
         tasks = [
@@ -566,7 +616,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--concurrency",
         type=int,
         default=3,
-        help="Maximum concurrent provider requests (default: 3).",
+        help="Maximum global concurrent provider requests (default: 3).",
+    )
+    parser.add_argument(
+        "--per-provider-concurrency",
+        type=int,
+        default=2,
+        help="Maximum concurrent requests per individual provider (default: 2).",
     )
     parser.add_argument(
         "--output",
@@ -632,6 +688,8 @@ def main(argv: Sequence[str] | None = None, *, use_dotenv: bool = True) -> int:
             raise ValueError("--limit must be >= 1.")
         if args.concurrency < 1:
             raise ValueError("--concurrency must be >= 1.")
+        if args.per_provider_concurrency < 1:
+            raise ValueError("--per-provider-concurrency must be >= 1.")
 
         selected_providers = resolve_selected_providers(args.providers)
 
@@ -742,6 +800,7 @@ def main(argv: Sequence[str] | None = None, *, use_dotenv: bool = True) -> int:
             attempt_plan=attempt_plan,
             pricing_rules=pricing_rules,
             concurrency=args.concurrency,
+            per_provider_concurrency=args.per_provider_concurrency,
             run_id=run_id,
             save_raw_dir=save_raw_dir,
         )
