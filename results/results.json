@@ -1,7 +1,9 @@
 {
-  "run_id": "20261226T224254Z",
-  "timestamp_utc": "2026-12-26T22:42:54Z",
-  "harness_version": "0.1.0",
+  "run_id": "20261231T002935Z",
+  "timestamp_utc": "2026-12-31T00:29:35Z",
+  "harness_version": "0.2.0",
+  "git_sha": "7d97ddad53be1e3da066f69326a5d352a7e79f3e",
+  "pricing_basis": "entry_paid_plan_with_reported_credits",
   "url_count": 25,
   "providers": [
     {
@@ -10,15 +12,15 @@
       "product_tested": "Scrape API (/v2/scrape)",
       "provider": "firecrawl",
       "total_attempts": 25,
-      "clean_count": 24,
-      "soft_block_count": 1,
+      "clean_count": 25,
+      "soft_block_count": 0,
       "hard_error_count": 0,
-      "success_rate_pct": 96.0,
-      "soft_block_rate_pct": 4.0,
-      "p50_latency_ms": 3343.71,
-      "p95_latency_ms": 8169.36,
+      "success_rate_pct": 100.0,
+      "soft_block_rate_pct": 0.0,
+      "p50_latency_ms": 3693.88,
+      "p95_latency_ms": 9902.57,
       "total_cost_usd": 0.0316675,
-      "effective_cost_per_1k_clean_usd": 1.3195
+      "effective_cost_per_1k_clean_usd": 1.2667
     },
     {
       "provider_id": "scraperapi",
@@ -26,15 +28,15 @@
       "product_tested": "Standard API (https://api.scraperapi.com)",
       "provider": "scraperapi",
       "total_attempts": 25,
-      "clean_count": 17,
-      "soft_block_count": 3,
-      "hard_error_count": 5,
-      "success_rate_pct": 68.0,
-      "soft_block_rate_pct": 12.0,
-      "p50_latency_ms": 21954.61,
-      "p95_latency_ms": 57401.56,
-      "total_cost_usd": 0.14945,
-      "effective_cost_per_1k_clean_usd": 8.7912
+      "clean_count": 22,
+      "soft_block_count": 0,
+      "hard_error_count": 3,
+      "success_rate_pct": 88.0,
+      "soft_block_rate_pct": 0.0,
+      "p50_latency_ms": 19482.5,
+      "p95_latency_ms": 55331.43,
+      "total_cost_usd": 0.21315,
+      "effective_cost_per_1k_clean_usd": 9.6886
     },
     {
       "provider_id": "zyte",
@@ -42,15 +44,15 @@
       "product_tested": "Zyte API (https://api.zyte.com/v1/extract)",
       "provider": "zyte",
       "total_attempts": 25,
-      "clean_count": 22,
-      "soft_block_count": 1,
+      "clean_count": 23,
+      "soft_block_count": 0,
       "hard_error_count": 2,
-      "success_rate_pct": 88.0,
-      "soft_block_rate_pct": 4.0,
-      "p50_latency_ms": 11633.51,
-      "p95_latency_ms": 105901.43,
+      "success_rate_pct": 92.0,
+      "soft_block_rate_pct": 0.0,
+      "p50_latency_ms": 15828.21,
+      "p95_latency_ms": 84682.48,
       "total_cost_usd": 0.12125,
-      "effective_cost_per_1k_clean_usd": 5.5114
+      "effective_cost_per_1k_clean_usd": 5.2717
     },
     {
       "provider_id": "apify",
@@ -58,15 +60,15 @@
       "product_tested": "apify/website-content-crawler (https://api.apify.com/v2/acts/apify~website-content-crawler/runs)",
       "provider": "apify",
       "total_attempts": 25,
-      "clean_count": 16,
-      "soft_block_count": 5,
+      "clean_count": 20,
+      "soft_block_count": 1,
       "hard_error_count": 4,
-      "success_rate_pct": 64.0,
-      "soft_block_rate_pct": 20.0,
-      "p50_latency_ms": 26960.24,
-      "p95_latency_ms": 85659.71,
-      "total_cost_usd": 0.18572195,
-      "effective_cost_per_1k_clean_usd": 11.6076
+      "success_rate_pct": 80.0,
+      "soft_block_rate_pct": 4.0,
+      "p50_latency_ms": 26832.63,
+      "p95_latency_ms": 133418.02,
+      "total_cost_usd": 0.36771832,
+      "effective_cost_per_1k_clean_usd": 18.3859
     },
     {
       "provider_id": "scrapedo",
@@ -79,10 +81,10 @@
       "hard_error_count": 3,
       "success_rate_pct": 80.0,
       "soft_block_rate_pct": 8.0,
-      "p50_latency_ms": 7133.72,
-      "p95_latency_ms": 59753.76,
-      "total_cost_usd": 0.0406,
-      "effective_cost_per_1k_clean_usd": 2.03
+      "p50_latency_ms": 5809.63,
+      "p95_latency_ms": 57267.69,
+      "total_cost_usd": 0.03886,
+      "effective_cost_per_1k_clean_usd": 1.943
     },
     {
       "provider_id": "zenrows",
@@ -90,15 +92,15 @@
       "product_tested": "Fetch API (https://api.zenrows.com/v1/)",
       "provider": "zenrows",
       "total_attempts": 25,
-      "clean_count": 21,
+      "clean_count": 23,
       "soft_block_count": 2,
-      "hard_error_count": 2,
-      "success_rate_pct": 84.0,
+      "hard_error_count": 0,
+      "success_rate_pct": 92.0,
       "soft_block_rate_pct": 8.0,
-      "p50_latency_ms": 15368.03,
-      "p95_latency_ms": 27849.83,
-      "total_cost_usd": 0.1600138,
-      "effective_cost_per_1k_clean_usd": 7.6197
+      "p50_latency_ms": 7118.5,
+      "p95_latency_ms": 17539.22,
+      "total_cost_usd": 0.162547,
+      "effective_cost_per_1k_clean_usd": 7.0673
     }
   ],
   "runs": [
@@ -111,9 +113,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6146.34,
-      "content_bytes": 184462,
-      "word_count": 4237,
+      "latency_ms": 3448.34,
+      "content_bytes": 439053,
+      "word_count": 4722,
       "matched_markers": [
         "Web scraping",
         "References"
@@ -122,7 +124,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:35Z",
+      "finished_at_utc": "2026-12-31T00:29:38Z"
     },
     {
       "provider": "scraperapi",
@@ -133,8 +137,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6653.73,
-      "content_bytes": 249079,
+      "latency_ms": 11478.11,
+      "content_bytes": 249080,
       "word_count": 4674,
       "matched_markers": [
         "Web scraping",
@@ -144,7 +148,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.00049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:13Z",
+      "finished_at_utc": "2026-12-30T22:59:25Z"
     },
     {
       "provider": "zyte",
@@ -155,7 +161,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 9099.25,
+      "latency_ms": 9139.24,
       "content_bytes": 249080,
       "word_count": 4674,
       "matched_markers": [
@@ -166,7 +172,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00013,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:04:50Z",
+      "finished_at_utc": "2026-12-30T23:04:59Z"
     },
     {
       "provider": "apify",
@@ -177,9 +185,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 13396.99,
-      "content_bytes": 112853,
-      "word_count": 4029,
+      "latency_ms": 4630.65,
+      "content_bytes": 262368,
+      "word_count": 4674,
       "matched_markers": [
         "Web scraping",
         "References"
@@ -187,8 +195,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00325719,
-      "error": null
+      "cost_usd": 0.00144043,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:11Z",
+      "finished_at_utc": "2026-12-30T22:48:15Z"
     },
     {
       "provider": "scrapedo",
@@ -199,9 +209,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 7031.77,
-      "content_bytes": 249079,
-      "word_count": 4674,
+      "latency_ms": 5179.3,
+      "content_bytes": 239239,
+      "word_count": 4437,
       "matched_markers": [
         "Web scraping",
         "References"
@@ -210,7 +220,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.000116,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:13:59Z",
+      "finished_at_utc": "2026-12-30T23:14:04Z"
     },
     {
       "provider": "zenrows",
@@ -221,8 +233,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6959.28,
-      "content_bytes": 249079,
+      "latency_ms": 5968.41,
+      "content_bytes": 249080,
       "word_count": 4674,
       "matched_markers": [
         "Web scraping",
@@ -232,7 +244,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.0004222,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:10Z",
+      "finished_at_utc": "2026-12-30T23:11:16Z"
     },
     {
       "provider": "firecrawl",
@@ -243,9 +257,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1526.05,
-      "content_bytes": 10877,
-      "word_count": 350,
+      "latency_ms": 1177.01,
+      "content_bytes": 33329,
+      "word_count": 768,
       "matched_markers": [
         "asyncio",
         "Asynchronous I/O"
@@ -254,7 +268,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:38Z",
+      "finished_at_utc": "2026-12-31T00:29:40Z"
     },
     {
       "provider": "scraperapi",
@@ -265,9 +281,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1563.78,
-      "content_bytes": 25466,
-      "word_count": 548,
+      "latency_ms": 11597.13,
+      "content_bytes": 25453,
+      "word_count": 547,
       "matched_markers": [
         "asyncio",
         "Asynchronous I/O"
@@ -276,7 +292,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.00049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:13Z",
+      "finished_at_utc": "2026-12-30T22:59:25Z"
     },
     {
       "provider": "zyte",
@@ -287,9 +305,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 885.95,
-      "content_bytes": 25466,
-      "word_count": 548,
+      "latency_ms": 8561.24,
+      "content_bytes": 25453,
+      "word_count": 547,
       "matched_markers": [
         "asyncio",
         "Asynchronous I/O"
@@ -298,7 +316,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00013,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:04:50Z",
+      "finished_at_utc": "2026-12-30T23:04:58Z"
     },
     {
       "provider": "apify",
@@ -309,9 +329,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5782.52,
-      "content_bytes": 4930,
-      "word_count": 275,
+      "latency_ms": 8585.36,
+      "content_bytes": 21366,
+      "word_count": 547,
       "matched_markers": [
         "asyncio",
         "Asynchronous I/O"
@@ -319,8 +339,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00228664,
-      "error": null
+      "cost_usd": 0.00337844,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:11Z",
+      "finished_at_utc": "2026-12-30T22:48:19Z"
     },
     {
       "provider": "scrapedo",
@@ -331,9 +353,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2029.46,
-      "content_bytes": 25466,
-      "word_count": 548,
+      "latency_ms": 4270.2,
+      "content_bytes": 25453,
+      "word_count": 547,
       "matched_markers": [
         "asyncio",
         "Asynchronous I/O"
@@ -342,7 +364,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.000116,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:13:59Z",
+      "finished_at_utc": "2026-12-30T23:14:03Z"
     },
     {
       "provider": "zenrows",
@@ -353,9 +377,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 227.45,
-      "content_bytes": 25466,
-      "word_count": 548,
+      "latency_ms": 5580.74,
+      "content_bytes": 25453,
+      "word_count": 547,
       "matched_markers": [
         "asyncio",
         "Asynchronous I/O"
@@ -364,7 +388,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.0004222,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:10Z",
+      "finished_at_utc": "2026-12-30T23:11:16Z"
     },
     {
       "provider": "firecrawl",
@@ -375,62 +401,68 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1732.12,
-      "content_bytes": 36415,
+      "latency_ms": 1595.75,
+      "content_bytes": 37639,
+      "word_count": 620,
+      "matched_markers": [
+        "Hacker News",
+        "points"
+      ],
+      "billed": true,
+      "credits_charged": 1.0,
+      "reported_credits": null,
+      "cost_usd": 0.0012667,
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:40Z",
+      "finished_at_utc": "2026-12-31T00:29:41Z"
+    },
+    {
+      "provider": "scraperapi",
+      "url_id": "t1_03_hackernews",
+      "tier": "tier_1_static",
+      "mode_used": "plain_http",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 4524.54,
+      "content_bytes": 32547,
+      "word_count": 650,
+      "matched_markers": [
+        "Hacker News",
+        "points"
+      ],
+      "billed": true,
+      "credits_charged": 1.0,
+      "reported_credits": 1.0,
+      "cost_usd": 0.00049,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:25Z",
+      "finished_at_utc": "2026-12-30T22:59:30Z"
+    },
+    {
+      "provider": "zyte",
+      "url_id": "t1_03_hackernews",
+      "tier": "tier_1_static",
+      "mode_used": "plain_http",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 1426.15,
+      "content_bytes": 32554,
       "word_count": 651,
       "matched_markers": [
         "Hacker News",
         "points"
       ],
       "billed": true,
-      "credits_charged": 1.0,
-      "reported_credits": null,
-      "cost_usd": 0.0012667,
-      "error": null
-    },
-    {
-      "provider": "scraperapi",
-      "url_id": "t1_03_hackernews",
-      "tier": "tier_1_static",
-      "mode_used": "plain_http",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 1526.74,
-      "content_bytes": 32186,
-      "word_count": 654,
-      "matched_markers": [
-        "Hacker News",
-        "points"
-      ],
-      "billed": true,
-      "credits_charged": 1.0,
-      "reported_credits": 1.0,
-      "cost_usd": 0.00049,
-      "error": null
-    },
-    {
-      "provider": "zyte",
-      "url_id": "t1_03_hackernews",
-      "tier": "tier_1_static",
-      "mode_used": "plain_http",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 830.86,
-      "content_bytes": 32186,
-      "word_count": 654,
-      "matched_markers": [
-        "Hacker News",
-        "points"
-      ],
-      "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00013,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:04:58Z",
+      "finished_at_utc": "2026-12-30T23:05:00Z"
     },
     {
       "provider": "apify",
@@ -441,9 +473,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6081.76,
-      "content_bytes": 24839,
-      "word_count": 608,
+      "latency_ms": 7759.37,
+      "content_bytes": 32412,
+      "word_count": 656,
       "matched_markers": [
         "Hacker News",
         "points"
@@ -451,8 +483,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00254572,
-      "error": null
+      "cost_usd": 0.00323694,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:16Z",
+      "finished_at_utc": "2026-12-30T22:48:23Z"
     },
     {
       "provider": "scrapedo",
@@ -463,9 +497,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2929.91,
-      "content_bytes": 32186,
-      "word_count": 654,
+      "latency_ms": 2989.32,
+      "content_bytes": 32608,
+      "word_count": 653,
       "matched_markers": [
         "Hacker News",
         "points"
@@ -474,7 +508,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.000116,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:03Z",
+      "finished_at_utc": "2026-12-30T23:14:06Z"
     },
     {
       "provider": "zenrows",
@@ -485,9 +521,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 498.09,
-      "content_bytes": 32186,
-      "word_count": 654,
+      "latency_ms": 420.38,
+      "content_bytes": 32624,
+      "word_count": 653,
       "matched_markers": [
         "Hacker News",
         "points"
@@ -496,7 +532,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.0004222,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:16Z",
+      "finished_at_utc": "2026-12-30T23:11:16Z"
     },
     {
       "provider": "firecrawl",
@@ -507,9 +545,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 4557.3,
-      "content_bytes": 1255131,
-      "word_count": 65269,
+      "latency_ms": 4179.97,
+      "content_bytes": 1407525,
+      "word_count": 67763,
       "matched_markers": [
         "HTTP Semantics",
         "Status Codes"
@@ -518,7 +556,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:41Z",
+      "finished_at_utc": "2026-12-31T00:29:45Z"
     },
     {
       "provider": "scraperapi",
@@ -529,7 +569,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6938.91,
+      "latency_ms": 5951.14,
       "content_bytes": 1187554,
       "word_count": 67738,
       "matched_markers": [
@@ -540,7 +580,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.00049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:25Z",
+      "finished_at_utc": "2026-12-30T22:59:31Z"
     },
     {
       "provider": "zyte",
@@ -551,7 +593,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2417.3,
+      "latency_ms": 1798.45,
       "content_bytes": 1187554,
       "word_count": 67738,
       "matched_markers": [
@@ -562,7 +604,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00013,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:04:59Z",
+      "finished_at_utc": "2026-12-30T23:05:01Z"
     },
     {
       "provider": "apify",
@@ -573,9 +617,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 7458.63,
-      "content_bytes": 855896,
-      "word_count": 62948,
+      "latency_ms": 12587.15,
+      "content_bytes": 1184113,
+      "word_count": 67738,
       "matched_markers": [
         "HTTP Semantics",
         "Status Codes"
@@ -583,8 +627,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00307087,
-      "error": null
+      "cost_usd": 0.00520918,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:19Z",
+      "finished_at_utc": "2026-12-30T22:48:32Z"
     },
     {
       "provider": "scrapedo",
@@ -595,7 +641,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 3426.79,
+      "latency_ms": 2419.57,
       "content_bytes": 1187554,
       "word_count": 67738,
       "matched_markers": [
@@ -606,7 +652,9 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.000116,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:04Z",
+      "finished_at_utc": "2026-12-30T23:14:07Z"
     },
     {
       "provider": "zenrows",
@@ -617,7 +665,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1983.79,
+      "latency_ms": 1770.11,
       "content_bytes": 1187554,
       "word_count": 67738,
       "matched_markers": [
@@ -628,265 +676,291 @@
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.0004222,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:16Z",
+      "finished_at_utc": "2026-12-30T23:11:18Z"
     },
     {
       "provider": "firecrawl",
-      "url_id": "t1_05_books_toscrape",
+      "url_id": "t1_05_postgres_docs",
       "tier": "tier_1_static",
       "mode_used": "plain_http",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2226.01,
-      "content_bytes": 4683,
-      "word_count": 224,
+      "latency_ms": 1889.26,
+      "content_bytes": 121349,
+      "word_count": 10677,
       "matched_markers": [
-        "A Light in the Attic",
-        "In stock"
+        "SELECT",
+        "Synopsis"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:46Z",
+      "finished_at_utc": "2026-12-31T00:29:48Z"
     },
     {
       "provider": "scraperapi",
-      "url_id": "t1_05_books_toscrape",
+      "url_id": "t1_05_postgres_docs",
       "tier": "tier_1_static",
       "mode_used": "plain_http",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1567.52,
-      "content_bytes": 9279,
-      "word_count": 250,
+      "latency_ms": 2892.43,
+      "content_bytes": 118157,
+      "word_count": 10677,
       "matched_markers": [
-        "A Light in the Attic",
-        "In stock"
+        "SELECT",
+        "Synopsis"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.00049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:30Z",
+      "finished_at_utc": "2026-12-30T22:59:33Z"
     },
     {
       "provider": "zyte",
-      "url_id": "t1_05_books_toscrape",
+      "url_id": "t1_05_postgres_docs",
       "tier": "tier_1_static",
       "mode_used": "plain_http",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 851.84,
-      "content_bytes": 9279,
-      "word_count": 250,
+      "latency_ms": 2673.75,
+      "content_bytes": 118157,
+      "word_count": 10677,
       "matched_markers": [
-        "A Light in the Attic",
-        "In stock"
+        "SELECT",
+        "Synopsis"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00013,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:00Z",
+      "finished_at_utc": "2026-12-30T23:05:03Z"
     },
     {
       "provider": "apify",
-      "url_id": "t1_05_books_toscrape",
+      "url_id": "t1_05_postgres_docs",
       "tier": "tier_1_static",
       "mode_used": "plain_http",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 26960.24,
-      "content_bytes": 3505,
-      "word_count": 210,
+      "latency_ms": 5206.83,
+      "content_bytes": 117270,
+      "word_count": 10677,
       "matched_markers": [
-        "A Light in the Attic",
-        "In stock"
+        "SELECT",
+        "Synopsis"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.0117879,
-      "error": null
+      "cost_usd": 0.00206683,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:23Z",
+      "finished_at_utc": "2026-12-30T22:48:29Z"
     },
     {
       "provider": "scrapedo",
-      "url_id": "t1_05_books_toscrape",
+      "url_id": "t1_05_postgres_docs",
       "tier": "tier_1_static",
       "mode_used": "plain_http",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2638.77,
-      "content_bytes": 9279,
-      "word_count": 250,
+      "latency_ms": 5624.2,
+      "content_bytes": 118157,
+      "word_count": 10677,
       "matched_markers": [
-        "A Light in the Attic",
-        "In stock"
+        "SELECT",
+        "Synopsis"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": 1.0,
       "cost_usd": 0.000116,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:07Z",
+      "finished_at_utc": "2026-12-30T23:14:12Z"
     },
     {
       "provider": "zenrows",
-      "url_id": "t1_05_books_toscrape",
+      "url_id": "t1_05_postgres_docs",
       "tier": "tier_1_static",
       "mode_used": "plain_http",
-      "http_status": 400,
-      "status": "hard_error",
-      "clean": false,
-      "block_reason": "error:zenrows_http_400: {\"code\":\"REQS001\",\"detail\":\"Requests to this URL are forbidden. Contact support if this may be a problem, or try again with a different targ",
-      "latency_ms": 137.8,
-      "content_bytes": 0,
-      "word_count": 0,
-      "matched_markers": [],
-      "billed": false,
-      "credits_charged": 0.0,
-      "reported_credits": 0.0,
-      "cost_usd": 0.0,
-      "error": "zenrows_http_400: {\"code\":\"REQS001\",\"detail\":\"Requests to this URL are forbidden. Contact support if this may be a problem, or try again with a different targ"
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 1252.97,
+      "content_bytes": 118157,
+      "word_count": 10677,
+      "matched_markers": [
+        "SELECT",
+        "Synopsis"
+      ],
+      "billed": true,
+      "credits_charged": 1.0,
+      "reported_credits": 1.0,
+      "cost_usd": 0.0004222,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:17Z",
+      "finished_at_utc": "2026-12-30T23:11:18Z"
     },
     {
       "provider": "firecrawl",
-      "url_id": "t2_01_quotes_js",
+      "url_id": "t2_01_crates_serde",
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1285.17,
-      "content_bytes": 3751,
-      "word_count": 236,
+      "latency_ms": 2238.1,
+      "content_bytes": 450649,
+      "word_count": 432,
       "matched_markers": [
-        "Albert Einstein",
-        "The world as we have created it"
+        "serde",
+        "serialization"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:48Z",
+      "finished_at_utc": "2026-12-31T00:29:50Z"
     },
     {
       "provider": "scraperapi",
-      "url_id": "t2_01_quotes_js",
+      "url_id": "t2_01_crates_serde",
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 18392.95,
-      "content_bytes": 8985,
-      "word_count": 249,
+      "latency_ms": 9264.54,
+      "content_bytes": 440645,
+      "word_count": 413,
       "matched_markers": [
-        "Albert Einstein",
-        "The world as we have created it"
+        "serde",
+        "serialization"
       ],
       "billed": true,
       "credits_charged": 10.0,
       "reported_credits": 10.0,
       "cost_usd": 0.0049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:33Z",
+      "finished_at_utc": "2026-12-30T22:59:42Z"
     },
     {
       "provider": "zyte",
-      "url_id": "t2_01_quotes_js",
+      "url_id": "t2_01_crates_serde",
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5263.47,
-      "content_bytes": 8985,
-      "word_count": 249,
+      "latency_ms": 4981.84,
+      "content_bytes": 449708,
+      "word_count": 413,
       "matched_markers": [
-        "Albert Einstein",
-        "The world as we have created it"
+        "serde",
+        "serialization"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00201,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:03Z",
+      "finished_at_utc": "2026-12-30T23:05:08Z"
     },
     {
       "provider": "apify",
-      "url_id": "t2_01_quotes_js",
+      "url_id": "t2_01_crates_serde",
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 13570.39,
-      "content_bytes": 1806,
-      "word_count": 193,
+      "latency_ms": 12233.18,
+      "content_bytes": 391030,
+      "word_count": 415,
       "matched_markers": [
-        "Albert Einstein",
-        "The world as we have created it"
+        "serde",
+        "serialization"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00581316,
-      "error": null
+      "cost_usd": 0.00526456,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:29Z",
+      "finished_at_utc": "2026-12-30T22:48:41Z"
     },
     {
       "provider": "scrapedo",
-      "url_id": "t2_01_quotes_js",
+      "url_id": "t2_01_crates_serde",
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
       "http_status": 200,
       "status": "soft_block",
       "clean": false,
       "block_reason": "low_word_count",
-      "latency_ms": 10572.66,
-      "content_bytes": 5808,
-      "word_count": 17,
-      "matched_markers": [
-        "Albert Einstein",
-        "The world as we have created it"
-      ],
+      "latency_ms": 5634.71,
+      "content_bytes": 5661,
+      "word_count": 4,
+      "matched_markers": [],
       "billed": true,
       "credits_charged": 5.0,
-      "reported_credits": null,
+      "reported_credits": 5.0,
       "cost_usd": 0.00058,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:09Z",
+      "finished_at_utc": "2026-12-30T23:14:14Z"
     },
     {
       "provider": "zenrows",
-      "url_id": "t2_01_quotes_js",
+      "url_id": "t2_01_crates_serde",
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
-      "http_status": 400,
-      "status": "hard_error",
+      "http_status": 200,
+      "status": "soft_block",
       "clean": false,
-      "block_reason": "error:zenrows_http_400: {\"code\":\"REQS001\",\"detail\":\"Requests to this URL are forbidden. Contact support if this may be a problem, or try again with a different targ",
-      "latency_ms": 544.68,
-      "content_bytes": 0,
-      "word_count": 0,
+      "block_reason": "low_word_count",
+      "latency_ms": 3634.7,
+      "content_bytes": 10187,
+      "word_count": 4,
       "matched_markers": [],
-      "billed": false,
-      "credits_charged": 0.0,
-      "reported_credits": 0.0,
-      "cost_usd": 0.0,
-      "error": "zenrows_http_400: {\"code\":\"REQS001\",\"detail\":\"Requests to this URL are forbidden. Contact support if this may be a problem, or try again with a different targ"
+      "billed": true,
+      "credits_charged": 5.0,
+      "reported_credits": 5.0,
+      "cost_usd": 0.002111,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:18Z",
+      "finished_at_utc": "2026-12-30T23:11:22Z"
     },
     {
       "provider": "firecrawl",
@@ -897,9 +971,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2009.27,
-      "content_bytes": 19366,
-      "word_count": 53,
+      "latency_ms": 2596.76,
+      "content_bytes": 28232,
+      "word_count": 64,
       "matched_markers": [
         "Chaz Kangeroo Hoodie",
         "$52"
@@ -908,7 +982,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:50Z",
+      "finished_at_utc": "2026-12-31T00:29:53Z"
     },
     {
       "provider": "scraperapi",
@@ -919,7 +995,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 8532.75,
+      "latency_ms": 8883.39,
       "content_bytes": 28157,
       "word_count": 64,
       "matched_markers": [
@@ -927,10 +1003,12 @@
         "$52"
       ],
       "billed": true,
-      "credits_charged": 10.0,
+      "credits_charged": 20.0,
       "reported_credits": 20.0,
-      "cost_usd": 0.0049,
-      "error": null
+      "cost_usd": 0.0098,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:33Z",
+      "finished_at_utc": "2026-12-30T22:59:42Z"
     },
     {
       "provider": "zyte",
@@ -941,7 +1019,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 10244.21,
+      "latency_ms": 4559.25,
       "content_bytes": 28157,
       "word_count": 64,
       "matched_markers": [
@@ -952,7 +1030,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00201,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:03Z",
+      "finished_at_utc": "2026-12-30T23:05:07Z"
     },
     {
       "provider": "apify",
@@ -960,18 +1040,23 @@
       "tier": "tier_2_js_spa",
       "mode_used": "js_rendering",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "low_word_count",
-      "latency_ms": 14710.52,
-      "content_bytes": 734,
-      "word_count": 13,
-      "matched_markers": [],
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 26002.68,
+      "content_bytes": 26971,
+      "word_count": 64,
+      "matched_markers": [
+        "Chaz Kangeroo Hoodie",
+        "$52"
+      ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00639849,
-      "error": null
+      "cost_usd": 0.01143107,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:34Z",
+      "finished_at_utc": "2026-12-30T22:49:00Z"
     },
     {
       "provider": "scrapedo",
@@ -982,15 +1067,17 @@
       "status": "soft_block",
       "clean": false,
       "block_reason": "low_word_count",
-      "latency_ms": 3119.85,
-      "content_bytes": 22979,
+      "latency_ms": 7063.35,
+      "content_bytes": 23406,
       "word_count": 19,
       "matched_markers": [],
       "billed": true,
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.00058,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:12Z",
+      "finished_at_utc": "2026-12-30T23:14:19Z"
     },
     {
       "provider": "zenrows",
@@ -1001,7 +1088,7 @@
       "status": "soft_block",
       "clean": false,
       "block_reason": "low_word_count",
-      "latency_ms": 6021.87,
+      "latency_ms": 4843.87,
       "content_bytes": 23391,
       "word_count": 19,
       "matched_markers": [],
@@ -1009,7 +1096,9 @@
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.002111,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:20Z",
+      "finished_at_utc": "2026-12-30T23:11:25Z"
     },
     {
       "provider": "firecrawl",
@@ -1020,17 +1109,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5672.57,
-      "content_bytes": 37274,
-      "word_count": 1029,
+      "latency_ms": 3835.95,
+      "content_bytes": 919460,
+      "word_count": 1166,
       "matched_markers": [
-        "npm i playwright"
+        "npm i playwright",
+        "playwright"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:53Z",
+      "finished_at_utc": "2026-12-31T00:29:56Z"
     },
     {
       "provider": "scraperapi",
@@ -1041,7 +1133,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
-      "latency_ms": 55700.0,
+      "latency_ms": 55368.76,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -1049,7 +1141,9 @@
       "credits_charged": 0.0,
       "reported_credits": null,
       "cost_usd": 0.0,
-      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require"
+      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
+      "started_at_utc": "2026-12-30T22:59:42Z",
+      "finished_at_utc": "2026-12-30T23:00:37Z"
     },
     {
       "provider": "zyte",
@@ -1060,18 +1154,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 57083.37,
-      "content_bytes": 915993,
-      "word_count": 1166,
+      "latency_ms": 58312.46,
+      "content_bytes": 893759,
+      "word_count": 1142,
       "matched_markers": [
-        "Weekly Downloads",
-        "npm i playwright"
+        "npm i playwright",
+        "playwright"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00201,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:07Z",
+      "finished_at_utc": "2026-12-30T23:06:06Z"
     },
     {
       "provider": "apify",
@@ -1082,17 +1178,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 77288.7,
-      "content_bytes": 20028,
-      "word_count": 969,
+      "latency_ms": 88439.26,
+      "content_bytes": 889291,
+      "word_count": 1142,
       "matched_markers": [
-        "npm i playwright"
+        "npm i playwright",
+        "playwright"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.02222582,
-      "error": null
+      "cost_usd": 0.02444906,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:48:41Z",
+      "finished_at_utc": "2026-12-30T22:50:10Z"
     },
     {
       "provider": "scrapedo",
@@ -1103,7 +1202,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:scrapedo_http_502: {\"URL\":\"https://www.npmjs.com/package/playwright\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"Request failed a",
-      "latency_ms": 62370.34,
+      "latency_ms": 58152.12,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -1111,7 +1210,9 @@
       "credits_charged": 0.0,
       "reported_credits": 0.0,
       "cost_usd": 0.0,
-      "error": "scrapedo_http_502: {\"URL\":\"https://www.npmjs.com/package/playwright\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"Request failed a"
+      "error": "scrapedo_http_502: {\"URL\":\"https://www.npmjs.com/package/playwright\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"Request failed a",
+      "started_at_utc": "2026-12-30T23:14:14Z",
+      "finished_at_utc": "2026-12-30T23:15:12Z"
     },
     {
       "provider": "zenrows",
@@ -1122,18 +1223,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 15789.46,
-      "content_bytes": 892543,
-      "word_count": 1142,
+      "latency_ms": 55407.03,
+      "content_bytes": 912892,
+      "word_count": 1146,
       "matched_markers": [
-        "Weekly Downloads",
-        "npm i playwright"
+        "npm i playwright",
+        "playwright"
       ],
       "billed": true,
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.002111,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:22Z",
+      "finished_at_utc": "2026-12-30T23:12:17Z"
     },
     {
       "provider": "firecrawl",
@@ -1144,9 +1247,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2692.12,
-      "content_bytes": 91843,
-      "word_count": 1350,
+      "latency_ms": 3693.88,
+      "content_bytes": 519675,
+      "word_count": 1447,
       "matched_markers": [
         "docker pull python",
         "Docker Official Image"
@@ -1155,7 +1258,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:29:57Z",
+      "finished_at_utc": "2026-12-31T00:30:00Z"
     },
     {
       "provider": "scraperapi",
@@ -1166,9 +1271,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 16470.32,
-      "content_bytes": 606544,
-      "word_count": 1937,
+      "latency_ms": 39467.99,
+      "content_bytes": 515825,
+      "word_count": 1447,
       "matched_markers": [
         "docker pull python",
         "Docker Official Image"
@@ -1177,7 +1282,9 @@
       "credits_charged": 10.0,
       "reported_credits": 10.0,
       "cost_usd": 0.0049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T22:59:42Z",
+      "finished_at_utc": "2026-12-30T23:00:21Z"
     },
     {
       "provider": "zyte",
@@ -1188,8 +1295,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 11633.51,
-      "content_bytes": 624925,
+      "latency_ms": 8372.83,
+      "content_bytes": 620210,
       "word_count": 1937,
       "matched_markers": [
         "docker pull python",
@@ -1199,7 +1306,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00201,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:08Z",
+      "finished_at_utc": "2026-12-30T23:05:16Z"
     },
     {
       "provider": "apify",
@@ -1209,16 +1318,18 @@
       "http_status": 200,
       "status": "soft_block",
       "clean": false,
-      "block_reason": "missing_expected_markers",
-      "latency_ms": 16632.31,
-      "content_bytes": 33553,
-      "word_count": 1268,
+      "block_reason": "low_word_count",
+      "latency_ms": 16248.24,
+      "content_bytes": 21377,
+      "word_count": 15,
       "matched_markers": [],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00458826,
-      "error": null
+      "cost_usd": 0.00705507,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:49:00Z",
+      "finished_at_utc": "2026-12-30T22:49:16Z"
     },
     {
       "provider": "scrapedo",
@@ -1229,8 +1340,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 3902.29,
-      "content_bytes": 530792,
+      "latency_ms": 7329.48,
+      "content_bytes": 453845,
       "word_count": 1447,
       "matched_markers": [
         "docker pull python",
@@ -1240,7 +1351,9 @@
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.00058,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:19Z",
+      "finished_at_utc": "2026-12-30T23:14:27Z"
     },
     {
       "provider": "zenrows",
@@ -1251,8 +1364,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 24825.99,
-      "content_bytes": 530777,
+      "latency_ms": 5451.51,
+      "content_bytes": 530748,
       "word_count": 1447,
       "matched_markers": [
         "docker pull python",
@@ -1262,7 +1375,9 @@
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.002111,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:25Z",
+      "finished_at_utc": "2026-12-30T23:11:30Z"
     },
     {
       "provider": "firecrawl",
@@ -1273,9 +1388,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2288.79,
-      "content_bytes": 144939,
-      "word_count": 439,
+      "latency_ms": 2210.87,
+      "content_bytes": 423805,
+      "word_count": 569,
       "matched_markers": [
         "Models",
         "Updated"
@@ -1284,7 +1399,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:00Z",
+      "finished_at_utc": "2026-12-31T00:30:02Z"
     },
     {
       "provider": "scraperapi",
@@ -1295,9 +1412,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 12867.03,
-      "content_bytes": 419906,
-      "word_count": 564,
+      "latency_ms": 16447.64,
+      "content_bytes": 421677,
+      "word_count": 571,
       "matched_markers": [
         "Models",
         "Updated"
@@ -1306,7 +1423,9 @@
       "credits_charged": 10.0,
       "reported_credits": 10.0,
       "cost_usd": 0.0049,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:00:22Z",
+      "finished_at_utc": "2026-12-30T23:00:38Z"
     },
     {
       "provider": "zyte",
@@ -1317,9 +1436,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 10846.71,
-      "content_bytes": 420807,
-      "word_count": 564,
+      "latency_ms": 5688.63,
+      "content_bytes": 421677,
+      "word_count": 571,
       "matched_markers": [
         "Models",
         "Updated"
@@ -1328,7 +1447,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00201,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:16Z",
+      "finished_at_utc": "2026-12-30T23:05:22Z"
     },
     {
       "provider": "apify",
@@ -1339,9 +1460,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 7747.48,
-      "content_bytes": 104346,
-      "word_count": 442,
+      "latency_ms": 30549.62,
+      "content_bytes": 405531,
+      "word_count": 573,
       "matched_markers": [
         "Models",
         "Updated"
@@ -1349,8 +1470,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00314772,
-      "error": null
+      "cost_usd": 0.01320897,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:49:16Z",
+      "finished_at_utc": "2026-12-30T22:49:46Z"
     },
     {
       "provider": "scrapedo",
@@ -1361,9 +1484,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5904.52,
-      "content_bytes": 419905,
-      "word_count": 564,
+      "latency_ms": 7306.36,
+      "content_bytes": 420776,
+      "word_count": 571,
       "matched_markers": [
         "Models",
         "Updated"
@@ -1372,7 +1495,9 @@
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.00058,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:14:27Z",
+      "finished_at_utc": "2026-12-30T23:14:34Z"
     },
     {
       "provider": "zenrows",
@@ -1383,9 +1508,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 13340.68,
-      "content_bytes": 418860,
-      "word_count": 564,
+      "latency_ms": 15925.78,
+      "content_bytes": 419731,
+      "word_count": 571,
       "matched_markers": [
         "Models",
         "Updated"
@@ -1394,7 +1519,9 @@
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.002111,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:30Z",
+      "finished_at_utc": "2026-12-30T23:11:46Z"
     },
     {
       "provider": "firecrawl",
@@ -1405,17 +1532,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2763.97,
-      "content_bytes": 140553,
-      "word_count": 1481,
+      "latency_ms": 2421.59,
+      "content_bytes": 224547,
+      "word_count": 2036,
       "matched_markers": [
-        "pip install httpx"
+        "pip install httpx",
+        "httpx"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:03Z",
+      "finished_at_utc": "2026-12-31T00:30:05Z"
     },
     {
       "provider": "scraperapi",
@@ -1426,40 +1556,44 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 9014.2,
-      "content_bytes": 203262,
-      "word_count": 1945,
-      "matched_markers": [
-        "pip install httpx",
-        "Project description"
-      ],
-      "billed": true,
-      "credits_charged": 10.0,
-      "reported_credits": 10.0,
-      "cost_usd": 0.0049,
-      "error": null
-    },
-    {
-      "provider": "zyte",
-      "url_id": "t2_06_pypi_httpx",
-      "tier": "tier_2_js_spa",
-      "mode_used": "js_rendering",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 5601.55,
-      "content_bytes": 203298,
+      "latency_ms": 10747.11,
+      "content_bytes": 203287,
       "word_count": 1946,
       "matched_markers": [
         "pip install httpx",
-        "Project description"
+        "httpx"
+      ],
+      "billed": true,
+      "credits_charged": 10.0,
+      "reported_credits": 10.0,
+      "cost_usd": 0.0049,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:00:37Z",
+      "finished_at_utc": "2026-12-30T23:00:48Z"
+    },
+    {
+      "provider": "zyte",
+      "url_id": "t2_06_pypi_httpx",
+      "tier": "tier_2_js_spa",
+      "mode_used": "js_rendering",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 5053.26,
+      "content_bytes": 203317,
+      "word_count": 1946,
+      "matched_markers": [
+        "pip install httpx",
+        "httpx"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00201,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:22Z",
+      "finished_at_utc": "2026-12-30T23:05:27Z"
     },
     {
       "provider": "apify",
@@ -1470,17 +1604,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 16410.17,
-      "content_bytes": 8720,
-      "word_count": 469,
+      "latency_ms": 13267.18,
+      "content_bytes": 212499,
+      "word_count": 2067,
       "matched_markers": [
-        "pip install httpx"
+        "pip install httpx",
+        "httpx"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00020974,
-      "error": null
+      "cost_usd": 0.00558649,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:49:47Z",
+      "finished_at_utc": "2026-12-30T22:50:00Z"
     },
     {
       "provider": "scrapedo",
@@ -1491,7 +1628,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:scrapedo_http_502: {\"URL\":\"https://pypi.org/project/httpx/\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"Request failed and not ch",
-      "latency_ms": 55263.95,
+      "latency_ms": 56717.15,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -1499,7 +1636,9 @@
       "credits_charged": 0.0,
       "reported_credits": 0.0,
       "cost_usd": 0.0,
-      "error": "scrapedo_http_502: {\"URL\":\"https://pypi.org/project/httpx/\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"Request failed and not ch"
+      "error": "scrapedo_http_502: {\"URL\":\"https://pypi.org/project/httpx/\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"Request failed and not ch",
+      "started_at_utc": "2026-12-30T23:14:35Z",
+      "finished_at_utc": "2026-12-30T23:15:31Z"
     },
     {
       "provider": "zenrows",
@@ -1510,18 +1649,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 8573.44,
-      "content_bytes": 194077,
+      "latency_ms": 4499.71,
+      "content_bytes": 193984,
       "word_count": 1915,
       "matched_markers": [
         "pip install httpx",
-        "Project description"
+        "httpx"
       ],
       "billed": true,
       "credits_charged": 5.0,
       "reported_credits": 5.0,
       "cost_usd": 0.002111,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:46Z",
+      "finished_at_utc": "2026-12-30T23:11:51Z"
     },
     {
       "provider": "firecrawl",
@@ -1532,9 +1673,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2000.06,
-      "content_bytes": 5415,
-      "word_count": 322,
+      "latency_ms": 1806.15,
+      "content_bytes": 17236,
+      "word_count": 354,
       "matched_markers": [
         "Box of Chocolate Candy",
         "Products"
@@ -1543,7 +1684,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:05Z",
+      "finished_at_utc": "2026-12-31T00:30:07Z"
     },
     {
       "provider": "scraperapi",
@@ -1554,8 +1697,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 29451.97,
-      "content_bytes": 17077,
+      "latency_ms": 21294.53,
+      "content_bytes": 17097,
       "word_count": 354,
       "matched_markers": [
         "Box of Chocolate Candy",
@@ -1565,7 +1708,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.01225,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:00:38Z",
+      "finished_at_utc": "2026-12-30T23:01:00Z"
     },
     {
       "provider": "zyte",
@@ -1576,8 +1721,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 9884.47,
-      "content_bytes": 17077,
+      "latency_ms": 22787.47,
+      "content_bytes": 17097,
       "word_count": 354,
       "matched_markers": [
         "Box of Chocolate Candy",
@@ -1587,7 +1732,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00402,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:28Z",
+      "finished_at_utc": "2026-12-30T23:05:50Z"
     },
     {
       "provider": "apify",
@@ -1598,9 +1745,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 19153.82,
-      "content_bytes": 3446,
-      "word_count": 315,
+      "latency_ms": 20262.1,
+      "content_bytes": 14240,
+      "word_count": 354,
       "matched_markers": [
         "Box of Chocolate Candy",
         "Products"
@@ -1608,8 +1755,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00015228,
-      "error": null
+      "cost_usd": 0.00878818,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:50:00Z",
+      "finished_at_utc": "2026-12-30T22:50:21Z"
     },
     {
       "provider": "scrapedo",
@@ -1620,8 +1769,8 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2637.08,
-      "content_bytes": 17076,
+      "latency_ms": 4707.89,
+      "content_bytes": 17096,
       "word_count": 353,
       "matched_markers": [
         "Box of Chocolate Candy",
@@ -1631,7 +1780,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:12Z",
+      "finished_at_utc": "2026-12-30T23:15:17Z"
     },
     {
       "provider": "zenrows",
@@ -1642,7 +1793,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 18950.2,
+      "latency_ms": 6261.01,
       "content_bytes": 17062,
       "word_count": 354,
       "matched_markers": [
@@ -1653,7 +1804,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:51Z",
+      "finished_at_utc": "2026-12-30T23:11:57Z"
     },
     {
       "provider": "firecrawl",
@@ -1664,18 +1817,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6136.92,
-      "content_bytes": 369954,
-      "word_count": 1841,
+      "latency_ms": 8518.97,
+      "content_bytes": 2386158,
+      "word_count": 5602,
       "matched_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:07Z",
+      "finished_at_utc": "2026-12-31T00:30:15Z"
     },
     {
       "provider": "scraperapi",
@@ -1686,18 +1841,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 51658.35,
-      "content_bytes": 1423814,
-      "word_count": 4557,
+      "latency_ms": 50378.61,
+      "content_bytes": 1782547,
+      "word_count": 4635,
       "matched_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 40.0,
       "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:00:48Z",
+      "finished_at_utc": "2026-12-30T23:01:38Z"
     },
     {
       "provider": "zyte",
@@ -1708,18 +1865,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 14850.0,
-      "content_bytes": 2754913,
-      "word_count": 5928,
+      "latency_ms": 34293.58,
+      "content_bytes": 1621513,
+      "word_count": 4446,
       "matched_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00402,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:05:51Z",
+      "finished_at_utc": "2026-12-30T23:06:25Z"
     },
     {
       "provider": "apify",
@@ -1727,21 +1886,23 @@
       "tier": "tier_3_ecommerce",
       "mode_used": "stealth_proxy_with_js",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "low_word_count",
-      "latency_ms": 31297.63,
-      "content_bytes": 64085,
-      "word_count": 88,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 26475.9,
+      "content_bytes": 1634635,
+      "word_count": 5320,
       "matched_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00662363,
-      "error": null
+      "cost_usd": 0.01175604,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:50:10Z",
+      "finished_at_utc": "2026-12-30T22:50:36Z"
     },
     {
       "provider": "scrapedo",
@@ -1752,18 +1913,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 11926.12,
-      "content_bytes": 1423820,
-      "word_count": 4557,
+      "latency_ms": 6252.96,
+      "content_bytes": 1418314,
+      "word_count": 4442,
       "matched_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:17Z",
+      "finished_at_utc": "2026-12-30T23:15:23Z"
     },
     {
       "provider": "zenrows",
@@ -1774,18 +1937,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 19025.59,
-      "content_bytes": 1802586,
-      "word_count": 4778,
+      "latency_ms": 11312.03,
+      "content_bytes": 1712002,
+      "word_count": 4446,
       "matched_markers": [
         "Monitors",
-        "$"
+        "Dell"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:11:57Z",
+      "finished_at_utc": "2026-12-30T23:12:09Z"
     },
     {
       "provider": "firecrawl",
@@ -1796,18 +1961,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5752.08,
-      "content_bytes": 264792,
-      "word_count": 1916,
+      "latency_ms": 7157.81,
+      "content_bytes": 1388751,
+      "word_count": 2805,
       "matched_markers": [
         "Desks",
-        "$"
+        "IKEA"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:16Z",
+      "finished_at_utc": "2026-12-31T00:30:23Z"
     },
     {
       "provider": "scraperapi",
@@ -1815,20 +1982,23 @@
       "tier": "tier_3_ecommerce",
       "mode_used": "premium_proxy_with_js",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "low_word_count",
-      "latency_ms": 50875.52,
-      "content_bytes": 46165,
-      "word_count": 36,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 19482.5,
+      "content_bytes": 1423404,
+      "word_count": 2725,
       "matched_markers": [
-        "Desks"
+        "Desks",
+        "IKEA"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 40.0,
       "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:01:00Z",
+      "finished_at_utc": "2026-12-30T23:01:19Z"
     },
     {
       "provider": "zyte",
@@ -1839,18 +2009,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 9394.65,
-      "content_bytes": 1576982,
-      "word_count": 2842,
+      "latency_ms": 15828.21,
+      "content_bytes": 1386979,
+      "word_count": 2789,
       "matched_markers": [
         "Desks",
-        "$"
+        "IKEA"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00402,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:06:06Z",
+      "finished_at_utc": "2026-12-30T23:06:22Z"
     },
     {
       "provider": "apify",
@@ -1861,18 +2033,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 18194.44,
-      "content_bytes": 48196,
-      "word_count": 558,
+      "latency_ms": 26832.63,
+      "content_bytes": 1409963,
+      "word_count": 3376,
       "matched_markers": [
         "Desks",
-        "$"
+        "IKEA"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00772268,
-      "error": null
+      "cost_usd": 0.01179307,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:50:21Z",
+      "finished_at_utc": "2026-12-30T22:50:48Z"
     },
     {
       "provider": "scrapedo",
@@ -1883,18 +2057,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 7133.72,
-      "content_bytes": 1059510,
+      "latency_ms": 6104.65,
+      "content_bytes": 1058286,
       "word_count": 930,
       "matched_markers": [
         "Desks",
-        "$"
+        "IKEA"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:24Z",
+      "finished_at_utc": "2026-12-30T23:15:30Z"
     },
     {
       "provider": "zenrows",
@@ -1905,18 +2081,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 15009.77,
-      "content_bytes": 1062674,
+      "latency_ms": 6172.21,
+      "content_bytes": 1063604,
       "word_count": 963,
       "matched_markers": [
         "Desks",
-        "$"
+        "IKEA"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:09Z",
+      "finished_at_utc": "2026-12-30T23:12:16Z"
     },
     {
       "provider": "firecrawl",
@@ -1927,18 +2105,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 4732.64,
-      "content_bytes": 278988,
-      "word_count": 5314,
+      "latency_ms": 5700.72,
+      "content_bytes": 1842809,
+      "word_count": 13999,
       "matched_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:23Z",
+      "finished_at_utc": "2026-12-31T00:30:29Z"
     },
     {
       "provider": "scraperapi",
@@ -1949,18 +2129,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 21954.61,
-      "content_bytes": 1850015,
-      "word_count": 14003,
+      "latency_ms": 21618.58,
+      "content_bytes": 1832832,
+      "word_count": 14068,
       "matched_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 40.0,
       "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:01:20Z",
+      "finished_at_utc": "2026-12-30T23:01:41Z"
     },
     {
       "provider": "zyte",
@@ -1971,18 +2153,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 28909.36,
-      "content_bytes": 1853839,
-      "word_count": 13921,
+      "latency_ms": 34366.95,
+      "content_bytes": 1771287,
+      "word_count": 13903,
       "matched_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00402,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:06:22Z",
+      "finished_at_utc": "2026-12-30T23:06:57Z"
     },
     {
       "provider": "apify",
@@ -1993,18 +2177,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 37131.12,
-      "content_bytes": 70447,
-      "word_count": 3230,
+      "latency_ms": 99329.52,
+      "content_bytes": 1261356,
+      "word_count": 7420,
       "matched_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00198485,
-      "error": null
+      "cost_usd": 0.02668133,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:50:37Z",
+      "finished_at_utc": "2026-12-30T22:52:17Z"
     },
     {
       "provider": "scrapedo",
@@ -2015,18 +2201,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 9560.63,
-      "content_bytes": 1750703,
-      "word_count": 13117,
+      "latency_ms": 8046.92,
+      "content_bytes": 1321874,
+      "word_count": 7617,
       "matched_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:30Z",
+      "finished_at_utc": "2026-12-30T23:15:38Z"
     },
     {
       "provider": "zenrows",
@@ -2037,18 +2225,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6573.27,
-      "content_bytes": 671978,
-      "word_count": 7347,
+      "latency_ms": 7195.66,
+      "content_bytes": 669244,
+      "word_count": 7418,
       "matched_markers": [
         "Graphics Cards",
-        "$"
+        "Newegg"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:16Z",
+      "finished_at_utc": "2026-12-30T23:12:23Z"
     },
     {
       "provider": "firecrawl",
@@ -2059,62 +2249,68 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 3094.94,
-      "content_bytes": 98564,
-      "word_count": 2714,
-      "matched_markers": [
-        "MacBook Air",
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": 1.0,
-      "reported_credits": null,
-      "cost_usd": 0.0012667,
-      "error": null
-    },
-    {
-      "provider": "scraperapi",
-      "url_id": "t3_05_apple_macbook",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "premium_proxy_with_js",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 20016.02,
-      "content_bytes": 959861,
-      "word_count": 12523,
-      "matched_markers": [
-        "MacBook Air",
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": 25.0,
-      "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
-    },
-    {
-      "provider": "zyte",
-      "url_id": "t3_05_apple_macbook",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "js_rendering",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 25476.54,
-      "content_bytes": 960182,
+      "latency_ms": 5264.65,
+      "content_bytes": 960259,
       "word_count": 12544,
       "matched_markers": [
         "MacBook Air",
-        "$"
+        "Apple"
+      ],
+      "billed": true,
+      "credits_charged": 1.0,
+      "reported_credits": null,
+      "cost_usd": 0.0012667,
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:29Z",
+      "finished_at_utc": "2026-12-31T00:30:34Z"
+    },
+    {
+      "provider": "scraperapi",
+      "url_id": "t3_05_apple_macbook",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "premium_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 19581.14,
+      "content_bytes": 959937,
+      "word_count": 12523,
+      "matched_markers": [
+        "MacBook Air",
+        "Apple"
+      ],
+      "billed": true,
+      "credits_charged": 40.0,
+      "reported_credits": 40.0,
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:01:39Z",
+      "finished_at_utc": "2026-12-30T23:01:58Z"
+    },
+    {
+      "provider": "zyte",
+      "url_id": "t3_05_apple_macbook",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "js_rendering",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 5418.36,
+      "content_bytes": 960024,
+      "word_count": 12544,
+      "matched_markers": [
+        "MacBook Air",
+        "Apple"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00402,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:06:26Z",
+      "finished_at_utc": "2026-12-30T23:06:31Z"
     },
     {
       "provider": "apify",
@@ -2125,18 +2321,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 20566.14,
-      "content_bytes": 12074,
-      "word_count": 1202,
+      "latency_ms": 25204.45,
+      "content_bytes": 901596,
+      "word_count": 12523,
       "matched_markers": [
         "MacBook Air",
-        "$"
+        "Apple"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.0070616,
-      "error": null
+      "cost_usd": 0.01088649,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:50:48Z",
+      "finished_at_utc": "2026-12-30T22:51:14Z"
     },
     {
       "provider": "scrapedo",
@@ -2147,18 +2345,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6734.14,
-      "content_bytes": 715624,
+      "latency_ms": 5488.0,
+      "content_bytes": 715867,
       "word_count": 5999,
       "matched_markers": [
         "MacBook Air",
-        "$"
+        "Apple"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:31Z",
+      "finished_at_utc": "2026-12-30T23:15:37Z"
     },
     {
       "provider": "zenrows",
@@ -2169,18 +2369,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 27177.91,
-      "content_bytes": 924151,
-      "word_count": 11124,
+      "latency_ms": 9748.46,
+      "content_bytes": 893167,
+      "word_count": 10730,
       "matched_markers": [
         "MacBook Air",
-        "$"
+        "Apple"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:17Z",
+      "finished_at_utc": "2026-12-30T23:12:27Z"
     },
     {
       "provider": "firecrawl",
@@ -2191,247 +2393,284 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6109.6,
-      "content_bytes": 406774,
-      "word_count": 4645,
+      "latency_ms": 6987.79,
+      "content_bytes": 4423077,
+      "word_count": 9554,
       "matched_markers": [
         "Laptops",
-        "$"
+        "Lenovo"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:34Z",
+      "finished_at_utc": "2026-12-31T00:30:41Z"
     },
     {
       "provider": "scraperapi",
       "url_id": "t3_06_lenovo_laptops",
       "tier": "tier_3_ecommerce",
       "mode_used": "premium_proxy_with_js",
-      "http_status": 500,
-      "status": "hard_error",
-      "clean": false,
-      "block_reason": "error:scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
-      "latency_ms": 55459.59,
-      "content_bytes": 0,
-      "word_count": 0,
-      "matched_markers": [],
-      "billed": false,
-      "credits_charged": 0.0,
-      "reported_credits": null,
-      "cost_usd": 0.0,
-      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require"
-    },
-    {
-      "provider": "zyte",
-      "url_id": "t3_06_lenovo_laptops",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "js_rendering",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 14103.06,
-      "content_bytes": 4087074,
-      "word_count": 6862,
+      "latency_ms": 44856.17,
+      "content_bytes": 993453,
+      "word_count": 1355,
       "matched_markers": [
         "Laptops",
-        "$"
+        "Lenovo"
       ],
       "billed": true,
-      "credits_charged": null,
-      "reported_credits": null,
-      "cost_usd": 0.00402,
-      "error": null
-    },
-    {
-      "provider": "apify",
-      "url_id": "t3_06_lenovo_laptops",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "stealth_proxy_with_js",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 42672.46,
-      "content_bytes": 42718,
-      "word_count": 1236,
-      "matched_markers": [
-        "Laptops",
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": null,
-      "reported_credits": null,
-      "cost_usd": 0.00662585,
-      "error": null
-    },
-    {
-      "provider": "scrapedo",
-      "url_id": "t3_06_lenovo_laptops",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "premium_proxy_with_js",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 13032.73,
-      "content_bytes": 846136,
-      "word_count": 1330,
-      "matched_markers": [
-        "Laptops",
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": 25.0,
-      "reported_credits": 25.0,
-      "cost_usd": 0.0029,
-      "error": null
-    },
-    {
-      "provider": "zenrows",
-      "url_id": "t3_06_lenovo_laptops",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "premium_proxy_with_js",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 15368.03,
-      "content_bytes": 731369,
-      "word_count": 740,
-      "matched_markers": [
-        "Laptops",
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": 25.0,
-      "reported_credits": 25.0,
-      "cost_usd": 0.010555,
-      "error": null
-    },
-    {
-      "provider": "firecrawl",
-      "url_id": "t3_07_target_coffee",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "stealth_proxy_with_js",
-      "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "low_word_count",
-      "latency_ms": 3343.71,
-      "content_bytes": 2981,
-      "word_count": 76,
-      "matched_markers": [],
-      "billed": true,
-      "credits_charged": 1.0,
-      "reported_credits": null,
-      "cost_usd": 0.0012667,
-      "error": null
-    },
-    {
-      "provider": "scraperapi",
-      "url_id": "t3_07_target_coffee",
-      "tier": "tier_3_ecommerce",
-      "mode_used": "premium_proxy_with_js",
-      "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "block_signature:px-captcha",
-      "latency_ms": 41520.38,
-      "content_bytes": 231484,
-      "word_count": 197,
-      "matched_markers": [
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 40.0,
       "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:01:43Z",
+      "finished_at_utc": "2026-12-30T23:02:28Z"
     },
     {
       "provider": "zyte",
-      "url_id": "t3_07_target_coffee",
+      "url_id": "t3_06_lenovo_laptops",
       "tier": "tier_3_ecommerce",
       "mode_used": "js_rendering",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "block_signature:px-captcha",
-      "latency_ms": 54338.31,
-      "content_bytes": 224434,
-      "word_count": 196,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 27097.25,
+      "content_bytes": 4066448,
+      "word_count": 6831,
       "matched_markers": [
-        "$"
+        "Laptops",
+        "Lenovo"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.00402,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:06:31Z",
+      "finished_at_utc": "2026-12-30T23:06:59Z"
     },
     {
       "provider": "apify",
-      "url_id": "t3_07_target_coffee",
+      "url_id": "t3_06_lenovo_laptops",
       "tier": "tier_3_ecommerce",
       "mode_used": "stealth_proxy_with_js",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "low_word_count",
-      "latency_ms": 30394.22,
-      "content_bytes": 214,
-      "word_count": 13,
-      "matched_markers": [],
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 27078.68,
+      "content_bytes": 1314350,
+      "word_count": 7247,
+      "matched_markers": [
+        "Laptops",
+        "Lenovo"
+      ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00428554,
-      "error": null
+      "cost_usd": 0.01197648,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:51:14Z",
+      "finished_at_utc": "2026-12-30T22:51:41Z"
     },
     {
       "provider": "scrapedo",
-      "url_id": "t3_07_target_coffee",
+      "url_id": "t3_06_lenovo_laptops",
       "tier": "tier_3_ecommerce",
       "mode_used": "premium_proxy_with_js",
       "http_status": 200,
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 49742.83,
-      "content_bytes": 240990,
-      "word_count": 462,
+      "latency_ms": 6821.22,
+      "content_bytes": 739554,
+      "word_count": 749,
       "matched_markers": [
-        "$"
+        "Laptops",
+        "Lenovo"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:37Z",
+      "finished_at_utc": "2026-12-30T23:15:44Z"
     },
     {
       "provider": "zenrows",
-      "url_id": "t3_07_target_coffee",
+      "url_id": "t3_06_lenovo_laptops",
       "tier": "tier_3_ecommerce",
       "mode_used": "premium_proxy_with_js",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "block_signature:px-captcha",
-      "latency_ms": 18671.16,
-      "content_bytes": 235357,
-      "word_count": 487,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 12874.79,
+      "content_bytes": 2132978,
+      "word_count": 5752,
       "matched_markers": [
-        "$"
+        "Laptops",
+        "Lenovo"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:24Z",
+      "finished_at_utc": "2026-12-30T23:12:37Z"
+    },
+    {
+      "provider": "firecrawl",
+      "url_id": "t3_07_ebay_headphones",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "stealth_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 7605.25,
+      "content_bytes": 2214036,
+      "word_count": 4323,
+      "matched_markers": [
+        "Headphones",
+        "eBay"
+      ],
+      "billed": true,
+      "credits_charged": 1.0,
+      "reported_credits": null,
+      "cost_usd": 0.0012667,
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:42Z",
+      "finished_at_utc": "2026-12-31T00:30:49Z"
+    },
+    {
+      "provider": "scraperapi",
+      "url_id": "t3_07_ebay_headphones",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "premium_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 12652.34,
+      "content_bytes": 1687161,
+      "word_count": 2763,
+      "matched_markers": [
+        "Headphones",
+        "eBay"
+      ],
+      "billed": true,
+      "credits_charged": 10.0,
+      "reported_credits": 10.0,
+      "cost_usd": 0.0049,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:01:59Z",
+      "finished_at_utc": "2026-12-30T23:02:11Z"
+    },
+    {
+      "provider": "zyte",
+      "url_id": "t3_07_ebay_headphones",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "js_rendering",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 22341.55,
+      "content_bytes": 2268208,
+      "word_count": 3780,
+      "matched_markers": [
+        "Headphones",
+        "eBay"
+      ],
+      "billed": true,
+      "credits_charged": null,
+      "reported_credits": null,
+      "cost_usd": 0.00402,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:06:58Z",
+      "finished_at_utc": "2026-12-30T23:07:20Z"
+    },
+    {
+      "provider": "apify",
+      "url_id": "t3_07_ebay_headphones",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "stealth_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 43311.95,
+      "content_bytes": 1618204,
+      "word_count": 3507,
+      "matched_markers": [
+        "Headphones",
+        "eBay"
+      ],
+      "billed": true,
+      "credits_charged": null,
+      "reported_credits": null,
+      "cost_usd": 0.01915145,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:51:42Z",
+      "finished_at_utc": "2026-12-30T22:52:25Z"
+    },
+    {
+      "provider": "scrapedo",
+      "url_id": "t3_07_ebay_headphones",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "premium_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 5342.32,
+      "content_bytes": 1688233,
+      "word_count": 3187,
+      "matched_markers": [
+        "Headphones",
+        "eBay"
+      ],
+      "billed": true,
+      "credits_charged": 10.0,
+      "reported_credits": 10.0,
+      "cost_usd": 0.00116,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:39Z",
+      "finished_at_utc": "2026-12-30T23:15:44Z"
+    },
+    {
+      "provider": "zenrows",
+      "url_id": "t3_07_ebay_headphones",
+      "tier": "tier_3_ecommerce",
+      "mode_used": "premium_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 17500.22,
+      "content_bytes": 1518924,
+      "word_count": 2928,
+      "matched_markers": [
+        "Headphones",
+        "eBay"
+      ],
+      "billed": true,
+      "credits_charged": 25.0,
+      "reported_credits": 25.0,
+      "cost_usd": 0.010555,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:27Z",
+      "finished_at_utc": "2026-12-30T23:12:45Z"
     },
     {
       "provider": "firecrawl",
@@ -2442,9 +2681,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5371.7,
-      "content_bytes": 1426,
-      "word_count": 8,
+      "latency_ms": 4140.67,
+      "content_bytes": 4373,
+      "word_count": 14,
       "matched_markers": [
         "You bypassed the Cloudflare challenge"
       ],
@@ -2452,7 +2691,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:49Z",
+      "finished_at_utc": "2026-12-31T00:30:54Z"
     },
     {
       "provider": "scraperapi",
@@ -2463,7 +2704,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
-      "latency_ms": 62744.25,
+      "latency_ms": 55182.12,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -2471,7 +2712,9 @@
       "credits_charged": 0.0,
       "reported_credits": null,
       "cost_usd": 0.0,
-      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require"
+      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
+      "started_at_utc": "2026-12-30T23:02:12Z",
+      "finished_at_utc": "2026-12-30T23:03:07Z"
     },
     {
       "provider": "zyte",
@@ -2482,7 +2725,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 41141.91,
+      "latency_ms": 54725.92,
       "content_bytes": 4298,
       "word_count": 14,
       "matched_markers": [
@@ -2492,7 +2735,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.01608,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:06:59Z",
+      "finished_at_utc": "2026-12-30T23:07:54Z"
     },
     {
       "provider": "apify",
@@ -2502,16 +2747,18 @@
       "http_status": null,
       "status": "hard_error",
       "clean": false,
-      "block_reason": "error:apify_run_status:RUNNING",
-      "latency_ms": 126133.03,
+      "block_reason": "error:apify_empty_dataset",
+      "latency_ms": 79385.19,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.0110324,
-      "error": "apify_run_status:RUNNING"
+      "cost_usd": 0.01999612,
+      "error": "apify_empty_dataset",
+      "started_at_utc": "2026-12-30T22:52:18Z",
+      "finished_at_utc": "2026-12-30T22:53:37Z"
     },
     {
       "provider": "scrapedo",
@@ -2522,7 +2769,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 22284.19,
+      "latency_ms": 14631.09,
       "content_bytes": 4298,
       "word_count": 14,
       "matched_markers": [
@@ -2532,7 +2779,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:44Z",
+      "finished_at_utc": "2026-12-30T23:15:59Z"
     },
     {
       "provider": "zenrows",
@@ -2543,7 +2792,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 26682.66,
+      "latency_ms": 17186.83,
       "content_bytes": 3653,
       "word_count": 14,
       "matched_markers": [
@@ -2553,7 +2802,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:37Z",
+      "finished_at_utc": "2026-12-30T23:12:55Z"
     },
     {
       "provider": "firecrawl",
@@ -2564,9 +2815,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 1817.19,
-      "content_bytes": 1417,
-      "word_count": 8,
+      "latency_ms": 949.85,
+      "content_bytes": 4361,
+      "word_count": 14,
       "matched_markers": [
         "You bypassed the Antibot challenge"
       ],
@@ -2574,7 +2825,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:54Z",
+      "finished_at_utc": "2026-12-31T00:30:55Z"
     },
     {
       "provider": "scraperapi",
@@ -2585,7 +2838,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
-      "latency_ms": 56064.09,
+      "latency_ms": 55456.28,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -2593,7 +2846,9 @@
       "credits_charged": 0.0,
       "reported_credits": null,
       "cost_usd": 0.0,
-      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require"
+      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
+      "started_at_utc": "2026-12-30T23:02:28Z",
+      "finished_at_utc": "2026-12-30T23:03:23Z"
     },
     {
       "provider": "zyte",
@@ -2604,7 +2859,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 12098.36,
+      "latency_ms": 91274.98,
       "content_bytes": 4286,
       "word_count": 14,
       "matched_markers": [
@@ -2614,7 +2869,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.01608,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:07:22Z",
+      "finished_at_utc": "2026-12-30T23:08:53Z"
     },
     {
       "provider": "apify",
@@ -2625,15 +2882,17 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:apify_empty_dataset",
-      "latency_ms": 33710.41,
+      "latency_ms": 149203.29,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.0071508,
-      "error": "apify_empty_dataset"
+      "cost_usd": 0.05351409,
+      "error": "apify_empty_dataset",
+      "started_at_utc": "2026-12-30T22:52:26Z",
+      "finished_at_utc": "2026-12-30T22:54:56Z"
     },
     {
       "provider": "scrapedo",
@@ -2644,7 +2903,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 18426.62,
+      "latency_ms": 19486.46,
       "content_bytes": 4286,
       "word_count": 14,
       "matched_markers": [
@@ -2654,7 +2913,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:45Z",
+      "finished_at_utc": "2026-12-30T23:16:04Z"
     },
     {
       "provider": "zenrows",
@@ -2665,7 +2926,7 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 29424.18,
+      "latency_ms": 14711.74,
       "content_bytes": 3641,
       "word_count": 14,
       "matched_markers": [
@@ -2675,7 +2936,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:46Z",
+      "finished_at_utc": "2026-12-30T23:13:00Z"
     },
     {
       "provider": "firecrawl",
@@ -2686,9 +2949,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 11010.15,
-      "content_bytes": 725136,
-      "word_count": 7423,
+      "latency_ms": 10248.47,
+      "content_bytes": 1610030,
+      "word_count": 9260,
       "matched_markers": [
         "CRM",
         "Reviews"
@@ -2697,7 +2960,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:30:55Z",
+      "finished_at_utc": "2026-12-31T00:31:05Z"
     },
     {
       "provider": "scraperapi",
@@ -2708,18 +2973,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 5540.64,
-      "content_bytes": 806870,
-      "word_count": 8652,
+      "latency_ms": 13243.74,
+      "content_bytes": 807017,
+      "word_count": 8658,
       "matched_markers": [
         "CRM",
         "Reviews"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 30.0,
       "reported_credits": 30.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0147,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:03:07Z",
+      "finished_at_utc": "2026-12-30T23:03:20Z"
     },
     {
       "provider": "zyte",
@@ -2730,7 +2997,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:zyte_http_520: {\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable",
-      "latency_ms": 38592.32,
+      "latency_ms": 58223.57,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -2738,26 +3005,33 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.0,
-      "error": "zyte_http_520: {\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable"
+      "error": "zyte_http_520: {\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable",
+      "started_at_utc": "2026-12-30T23:07:54Z",
+      "finished_at_utc": "2026-12-30T23:08:52Z"
     },
     {
       "provider": "apify",
       "url_id": "t4_03_g2_category",
       "tier": "tier_4_antibot",
       "mode_used": "stealth_proxy_with_js",
-      "http_status": null,
-      "status": "hard_error",
-      "clean": false,
-      "block_reason": "error:apify_empty_dataset",
-      "latency_ms": 46115.92,
-      "content_bytes": 0,
-      "word_count": 0,
-      "matched_markers": [],
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 117179.43,
+      "content_bytes": 630398,
+      "word_count": 8671,
+      "matched_markers": [
+        "CRM",
+        "Reviews"
+      ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.01541516,
-      "error": "apify_empty_dataset"
+      "cost_usd": 0.03329052,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:53:37Z",
+      "finished_at_utc": "2026-12-30T22:55:34Z"
     },
     {
       "provider": "scrapedo",
@@ -2768,9 +3042,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 2446.13,
-      "content_bytes": 810518,
-      "word_count": 8663,
+      "latency_ms": 5312.15,
+      "content_bytes": 810980,
+      "word_count": 8670,
       "matched_markers": [
         "CRM",
         "Reviews"
@@ -2779,7 +3053,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:15:59Z",
+      "finished_at_utc": "2026-12-30T23:16:04Z"
     },
     {
       "provider": "zenrows",
@@ -2790,9 +3066,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 15274.95,
-      "content_bytes": 876041,
-      "word_count": 8704,
+      "latency_ms": 15168.01,
+      "content_bytes": 854551,
+      "word_count": 8713,
       "matched_markers": [
         "CRM",
         "Reviews"
@@ -2801,7 +3077,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:12:55Z",
+      "finished_at_utc": "2026-12-30T23:13:10Z"
     },
     {
       "provider": "firecrawl",
@@ -2812,17 +3090,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 4172.88,
-      "content_bytes": 223473,
-      "word_count": 1978,
+      "latency_ms": 3149.71,
+      "content_bytes": 681157,
+      "word_count": 2513,
       "matched_markers": [
-        "Web Scraping"
+        "Web Scraping",
+        "Capterra"
       ],
       "billed": true,
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:31:05Z",
+      "finished_at_utc": "2026-12-31T00:31:08Z"
     },
     {
       "provider": "scraperapi",
@@ -2833,18 +3114,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 44994.88,
-      "content_bytes": 749316,
-      "word_count": 2586,
+      "latency_ms": 19538.93,
+      "content_bytes": 754296,
+      "word_count": 2568,
       "matched_markers": [
         "Web Scraping",
-        "Compare"
+        "Capterra"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 40.0,
       "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:03:21Z",
+      "finished_at_utc": "2026-12-30T23:03:41Z"
     },
     {
       "provider": "zyte",
@@ -2855,18 +3138,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 10618.77,
-      "content_bytes": 787334,
-      "word_count": 2565,
+      "latency_ms": 17155.41,
+      "content_bytes": 790942,
+      "word_count": 2568,
       "matched_markers": [
         "Web Scraping",
-        "Compare"
+        "Capterra"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.01608,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:08:52Z",
+      "finished_at_utc": "2026-12-30T23:09:10Z"
     },
     {
       "provider": "apify",
@@ -2877,15 +3162,17 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:apify_empty_dataset",
-      "latency_ms": 33493.06,
+      "latency_ms": 48339.57,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.00877151,
-      "error": "apify_empty_dataset"
+      "cost_usd": 0.01095053,
+      "error": "apify_empty_dataset",
+      "started_at_utc": "2026-12-30T22:54:56Z",
+      "finished_at_utc": "2026-12-30T22:55:44Z"
     },
     {
       "provider": "scrapedo",
@@ -2896,7 +3183,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:scrapedo_http_502: {\"URL\":\"https://www.capterra.com/web-scraping-software/\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"This requ",
-      "latency_ms": 60876.21,
+      "latency_ms": 57405.33,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -2904,7 +3191,9 @@
       "credits_charged": 0.0,
       "reported_credits": 0.0,
       "cost_usd": 0.0,
-      "error": "scrapedo_http_502: {\"URL\":\"https://www.capterra.com/web-scraping-software/\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"This requ"
+      "error": "scrapedo_http_502: {\"URL\":\"https://www.capterra.com/web-scraping-software/\",\"StatusCode\":502,\"ErrorCode\":90,\"ErrorType\":\"ROTATION_FAILED\",\"Message\":[\"This requ",
+      "started_at_utc": "2026-12-30T23:16:04Z",
+      "finished_at_utc": "2026-12-30T23:17:02Z"
     },
     {
       "provider": "zenrows",
@@ -2915,18 +3204,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 17521.98,
-      "content_bytes": 665611,
-      "word_count": 2510,
+      "latency_ms": 10542.26,
+      "content_bytes": 750996,
+      "word_count": 2568,
       "matched_markers": [
         "Web Scraping",
-        "Compare"
+        "Capterra"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:13:00Z",
+      "finished_at_utc": "2026-12-30T23:13:11Z"
     },
     {
       "provider": "firecrawl",
@@ -2937,9 +3228,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 8497.07,
-      "content_bytes": 105045,
-      "word_count": 414,
+      "latency_ms": 12078.85,
+      "content_bytes": 4179462,
+      "word_count": 2636,
       "matched_markers": [
         "Austin",
         "homes"
@@ -2948,26 +3239,33 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:31:08Z",
+      "finished_at_utc": "2026-12-31T00:31:20Z"
     },
     {
       "provider": "scraperapi",
       "url_id": "t4_05_zillow_austin",
       "tier": "tier_4_antibot",
       "mode_used": "premium_proxy_with_js",
-      "http_status": 500,
-      "status": "hard_error",
-      "clean": false,
-      "block_reason": "error:scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require",
-      "latency_ms": 57735.93,
-      "content_bytes": 0,
-      "word_count": 0,
-      "matched_markers": [],
-      "billed": false,
-      "credits_charged": 0.0,
-      "reported_credits": null,
-      "cost_usd": 0.0,
-      "error": "scraperapi_http_500: Request failed. You will not be charged for this request. Please make sure your url is correct and try again. Protected domains may require"
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 4941.01,
+      "content_bytes": 583312,
+      "word_count": 291,
+      "matched_markers": [
+        "Austin",
+        "homes"
+      ],
+      "billed": true,
+      "credits_charged": 10.0,
+      "reported_credits": 10.0,
+      "cost_usd": 0.0049,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:03:23Z",
+      "finished_at_utc": "2026-12-30T23:03:28Z"
     },
     {
       "provider": "zyte",
@@ -2978,7 +3276,7 @@
       "status": "hard_error",
       "clean": false,
       "block_reason": "error:zyte_http_520: {\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable",
-      "latency_ms": 119213.55,
+      "latency_ms": 108654.94,
       "content_bytes": 0,
       "word_count": 0,
       "matched_markers": [],
@@ -2986,7 +3284,9 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.0,
-      "error": "zyte_http_520: {\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable"
+      "error": "zyte_http_520: {\"type\":\"/download/temporary-error\",\"title\":\"Website Ban\",\"status\":520,\"detail\":\"Zyte API could not get a ban-free response in a reasonable",
+      "started_at_utc": "2026-12-30T23:08:53Z",
+      "finished_at_utc": "2026-12-30T23:10:42Z"
     },
     {
       "provider": "apify",
@@ -2994,12 +3294,12 @@
       "tier": "tier_4_antibot",
       "mode_used": "stealth_proxy_with_js",
       "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "block_signature:px-captcha",
-      "latency_ms": 53947.68,
-      "content_bytes": 313,
-      "word_count": 26,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 37346.9,
+      "content_bytes": 536083,
+      "word_count": 291,
       "matched_markers": [
         "Austin",
         "homes"
@@ -3007,8 +3307,10 @@
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.01335859,
-      "error": null
+      "cost_usd": 0.00873374,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:55:35Z",
+      "finished_at_utc": "2026-12-30T22:56:12Z"
     },
     {
       "provider": "scrapedo",
@@ -3019,9 +3321,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6358.34,
-      "content_bytes": 591717,
-      "word_count": 276,
+      "latency_ms": 4573.9,
+      "content_bytes": 583895,
+      "word_count": 291,
       "matched_markers": [
         "Austin",
         "homes"
@@ -3030,7 +3332,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:16:04Z",
+      "finished_at_utc": "2026-12-30T23:16:09Z"
     },
     {
       "provider": "zenrows",
@@ -3041,9 +3345,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 21946.53,
-      "content_bytes": 595876,
-      "word_count": 276,
+      "latency_ms": 5160.66,
+      "content_bytes": 589933,
+      "word_count": 291,
       "matched_markers": [
         "Austin",
         "homes"
@@ -3052,7 +3356,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:13:10Z",
+      "finished_at_utc": "2026-12-30T23:13:15Z"
     },
     {
       "provider": "firecrawl",
@@ -3063,40 +3369,44 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 6858.5,
-      "content_bytes": 495591,
-      "word_count": 3251,
-      "matched_markers": [
-        "Headphones",
-        "$"
-      ],
-      "billed": true,
-      "credits_charged": 1.0,
-      "reported_credits": null,
-      "cost_usd": 0.0012667,
-      "error": null
-    },
-    {
-      "provider": "scraperapi",
-      "url_id": "t4_06_walmart_category",
-      "tier": "tier_4_antibot",
-      "mode_used": "premium_proxy_with_js",
-      "http_status": 200,
-      "status": "soft_block",
-      "clean": false,
-      "block_reason": "block_signature:px-captcha",
-      "latency_ms": 26725.49,
-      "content_bytes": 2217072,
+      "latency_ms": 7703.47,
+      "content_bytes": 2206826,
       "word_count": 3816,
       "matched_markers": [
         "Headphones",
-        "$"
+        "Walmart"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 1.0,
+      "reported_credits": null,
+      "cost_usd": 0.0012667,
+      "error": null,
+      "started_at_utc": "2026-12-31T00:31:21Z",
+      "finished_at_utc": "2026-12-31T00:31:29Z"
+    },
+    {
+      "provider": "scraperapi",
+      "url_id": "t4_06_walmart_category",
+      "tier": "tier_4_antibot",
+      "mode_used": "premium_proxy_with_js",
+      "http_status": 200,
+      "status": "clean",
+      "clean": true,
+      "block_reason": null,
+      "latency_ms": 51538.44,
+      "content_bytes": 1508629,
+      "word_count": 1094,
+      "matched_markers": [
+        "Headphones",
+        "Walmart"
+      ],
+      "billed": true,
+      "credits_charged": 15.0,
       "reported_credits": 15.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.00735,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:03:28Z",
+      "finished_at_utc": "2026-12-30T23:04:20Z"
     },
     {
       "provider": "zyte",
@@ -3107,18 +3417,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 111004.94,
-      "content_bytes": 2252331,
-      "word_count": 3934,
+      "latency_ms": 22414.62,
+      "content_bytes": 2201794,
+      "word_count": 3972,
       "matched_markers": [
         "Headphones",
-        "$"
+        "Walmart"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.01608,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:09:10Z",
+      "finished_at_utc": "2026-12-30T23:09:33Z"
     },
     {
       "provider": "apify",
@@ -3129,18 +3441,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 39529.08,
-      "content_bytes": 100372,
-      "word_count": 2142,
+      "latency_ms": 54851.1,
+      "content_bytes": 2158044,
+      "word_count": 4780,
       "matched_markers": [
         "Headphones",
-        "$"
+        "Walmart"
       ],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.0011608,
-      "error": null
+      "cost_usd": 0.01545127,
+      "error": null,
+      "started_at_utc": "2026-12-30T22:55:44Z",
+      "finished_at_utc": "2026-12-30T22:56:39Z"
     },
     {
       "provider": "scrapedo",
@@ -3151,18 +3465,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 9925.37,
-      "content_bytes": 1542320,
-      "word_count": 1028,
+      "latency_ms": 5223.41,
+      "content_bytes": 1508119,
+      "word_count": 1117,
       "matched_markers": [
         "Headphones",
-        "$"
+        "Walmart"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:16:09Z",
+      "finished_at_utc": "2026-12-30T23:16:14Z"
     },
     {
       "provider": "zenrows",
@@ -3173,18 +3489,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 28017.81,
-      "content_bytes": 2037799,
-      "word_count": 3595,
+      "latency_ms": 17548.97,
+      "content_bytes": 2159980,
+      "word_count": 3930,
       "matched_markers": [
         "Headphones",
-        "$"
+        "Walmart"
       ],
       "billed": true,
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:13:11Z",
+      "finished_at_utc": "2026-12-30T23:13:29Z"
     },
     {
       "provider": "firecrawl",
@@ -3195,9 +3513,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 3309.47,
-      "content_bytes": 74604,
-      "word_count": 1497,
+      "latency_ms": 3500.43,
+      "content_bytes": 678835,
+      "word_count": 1919,
       "matched_markers": [
         "Information Technology",
         "Reviews"
@@ -3206,7 +3524,9 @@
       "credits_charged": 1.0,
       "reported_credits": null,
       "cost_usd": 0.0012667,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-31T00:31:29Z",
+      "finished_at_utc": "2026-12-31T00:31:32Z"
     },
     {
       "provider": "scraperapi",
@@ -3217,18 +3537,20 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 52180.1,
-      "content_bytes": 675017,
-      "word_count": 1936,
+      "latency_ms": 20274.22,
+      "content_bytes": 781906,
+      "word_count": 1952,
       "matched_markers": [
         "Information Technology",
         "Reviews"
       ],
       "billed": true,
-      "credits_charged": 25.0,
+      "credits_charged": 40.0,
       "reported_credits": 40.0,
-      "cost_usd": 0.01225,
-      "error": null
+      "cost_usd": 0.0196,
+      "error": null,
+      "started_at_utc": "2026-12-30T23:03:41Z",
+      "finished_at_utc": "2026-12-30T23:04:01Z"
     },
     {
       "provider": "zyte",
@@ -3239,9 +3561,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 85487.41,
-      "content_bytes": 787272,
-      "word_count": 1962,
+      "latency_ms": 15050.87,
+      "content_bytes": 774647,
+      "word_count": 1919,
       "matched_markers": [
         "Information Technology",
         "Reviews"
@@ -3250,28 +3572,30 @@
       "credits_charged": null,
       "reported_credits": null,
       "cost_usd": 0.01608,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:09:34Z",
+      "finished_at_utc": "2026-12-30T23:09:49Z"
     },
     {
       "provider": "apify",
       "url_id": "t4_07_glassdoor_category",
       "tier": "tier_4_antibot",
       "mode_used": "stealth_proxy_with_js",
-      "http_status": 200,
-      "status": "clean",
-      "clean": true,
-      "block_reason": null,
-      "latency_ms": 87752.46,
-      "content_bytes": 12565,
-      "word_count": 1070,
-      "matched_markers": [
-        "Information Technology"
-      ],
+      "http_status": null,
+      "status": "hard_error",
+      "clean": false,
+      "block_reason": "error:apify_empty_dataset",
+      "latency_ms": 137477.67,
+      "content_bytes": 0,
+      "word_count": 0,
+      "matched_markers": [],
       "billed": true,
       "credits_charged": null,
       "reported_credits": null,
-      "cost_usd": 0.02904475,
-      "error": null
+      "cost_usd": 0.04242197,
+      "error": "apify_empty_dataset",
+      "started_at_utc": "2026-12-30T22:56:12Z",
+      "finished_at_utc": "2026-12-30T22:58:30Z"
     },
     {
       "provider": "scrapedo",
@@ -3282,9 +3606,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 8523.97,
-      "content_bytes": 676217,
-      "word_count": 1962,
+      "latency_ms": 5809.63,
+      "content_bytes": 662773,
+      "word_count": 1919,
       "matched_markers": [
         "Information Technology",
         "Reviews"
@@ -3293,7 +3617,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.0029,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:16:15Z",
+      "finished_at_utc": "2026-12-30T23:16:21Z"
     },
     {
       "provider": "zenrows",
@@ -3304,9 +3630,9 @@
       "status": "clean",
       "clean": true,
       "block_reason": null,
-      "latency_ms": 16774.6,
-      "content_bytes": 676015,
-      "word_count": 1962,
+      "latency_ms": 7118.5,
+      "content_bytes": 663082,
+      "word_count": 1919,
       "matched_markers": [
         "Information Technology",
         "Reviews"
@@ -3315,7 +3641,9 @@
       "credits_charged": 25.0,
       "reported_credits": 25.0,
       "cost_usd": 0.010555,
-      "error": null
+      "error": null,
+      "started_at_utc": "2026-12-30T23:13:16Z",
+      "finished_at_utc": "2026-12-30T23:13:23Z"
     }
   ]
 }
