@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated_utc": "2026-12-26T00:00:00Z",
+  "last_updated_utc": "2027-01-01T00:00:00Z",
   "notes": "Baseline entry-plan rates and documented credit multipliers. Verify live docs before each monthly run.",
   "providers": {
     "firecrawl": {
@@ -30,6 +30,15 @@
         "markdown_output_addon": 0,
         "structured_json_addon": 4,
         "notes": "Enhanced/auto proxy carries +0 surcharge (1 credit/page flat). Documented scrape option add-ons: JSON format (+4/page), PDF parsing (+1/PDF page; unparsed PDFs >10 MB +1/PDF page), prompt injection check (+4/page; 5 credits if scrape fails after guard runs), Zero Data Retention (+1/page)."
+      },
+      "credit_multipliers_source": {
+        "plain_http": "measured",
+        "js_rendering": "measured",
+        "premium_proxy_no_js": "vendor-published",
+        "premium_proxy_with_js": "vendor-published",
+        "stealth_proxy_with_js": "measured",
+        "markdown_output_addon": "vendor-published",
+        "structured_json_addon": "vendor-published"
       },
       "billing_on_status": {
         "http_200_clean": true,
@@ -70,6 +79,15 @@
         "stealth_proxy_no_js": 30,
         "stealth_proxy_with_js": 75,
         "markdown_output_addon": 0
+      },
+      "credit_multipliers_source": {
+        "plain_http": "measured",
+        "js_rendering": "measured",
+        "premium_proxy_no_js": "vendor-published",
+        "premium_proxy_with_js": "measured",
+        "stealth_proxy_no_js": "vendor-published",
+        "stealth_proxy_with_js": "vendor-published",
+        "markdown_output_addon": "vendor-published"
       },
       "billing_on_status": {
         "http_200_clean": true,
@@ -201,6 +219,14 @@
         "stealth_proxy_with_js": 25,
         "markdown_output_addon": 0
       },
+      "credit_multipliers_source": {
+        "plain_http": "measured",
+        "js_rendering": "measured",
+        "premium_proxy_no_js": "vendor-published",
+        "premium_proxy_with_js": "measured",
+        "stealth_proxy_with_js": "measured",
+        "markdown_output_addon": "vendor-published"
+      },
       "billing_on_status": {
         "http_200_clean": true,
         "http_200_soft_block": true,
@@ -240,6 +266,14 @@
         "premium_proxy_with_js": 25,
         "stealth_proxy_with_js": 25,
         "markdown_output_addon": 0
+      },
+      "credit_multipliers_source": {
+        "plain_http": "measured",
+        "js_rendering": "measured",
+        "premium_proxy_no_js": "vendor-published",
+        "premium_proxy_with_js": "measured",
+        "stealth_proxy_with_js": "measured",
+        "markdown_output_addon": "vendor-published"
       },
       "billing_on_status": {
         "http_200_clean": true,

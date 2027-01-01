@@ -334,12 +334,16 @@ def test_scrapedo_params_and_zenrows_timeout(monkeypatch) -> None:
 
     pricing_path = Path(__file__).resolve().parents[1] / "harness" / "pricing_rules.json"
     pricing_rules = json.loads(pricing_path.read_text(encoding="utf-8"))
-    assert pricing_rules["last_updated_utc"] == "2026-12-26T00:00:00Z"
+    assert pricing_rules["last_updated_utc"] == "2027-01-01T00:00:00Z"
     assert len(pricing_rules["providers"]) == 6
     assert all(
         cfg["verified_by_human"] is True
         for cfg in pricing_rules["providers"].values()
     )
+    for cfg in pricing_rules["providers"].values():
+        src_map = cfg.get("credit_multipliers_source")
+        if src_map is not None:
+            assert all(v in {"measured", "vendor-published"} for v in src_map.values())
 
 
 def test_reported_credits_headers_and_scraperapi_tier4_params(monkeypatch) -> None:
